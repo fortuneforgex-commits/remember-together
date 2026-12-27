@@ -1,0 +1,13 @@
+# Secrets — never commit. Keys live in secure storage / Worker secrets / env only.
+.env
+.env.*
+*.key
+*.pem
+.dev.vars
+.wrangler/
+
+# Local noise
+node_modules/
+*.bak
+*.log
+.DS_Store

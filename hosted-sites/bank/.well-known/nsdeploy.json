@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "remember_bank",
+      "front_man": "bank_assistant",
+      "aliases": [
+        "remember_bank",
+        "bank_assistant"
+      ],
+      "url": "remember_bank"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Northbank synthetic demo in Remember Together: one harmless fragment alone, a cross-site ring only with consent.">
+<title>Northbank (synthetic demo) · Remember Together</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="agent-manifest" href="agent-manifest.json">
+<script type="module" src="app.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header><h1>Northbank <span>(synthetic demo)</span></h1></header>
+<main>
+<p>Remember Together demo. This site alone sees one harmless fragment: a new account receiving a synthetic inbound fragment that looks harmless alone.
+Peer sites (SwiftWallet, OpenMarket) each see their own fragment. Only with your consent is a
+minimised signal shared — a hashed identifier and an amount band, never raw identity
+or an exact amount — so the Memory Court can rule and a human can confirm a hold.
+No real money, accounts or people are involved. Built with AI assistance, disclosed.</p>
+<p id="fragment-status" role="status">Fragment new_account_inbound: not ingested yet. Synthetic data only.</p>
+<label><input type="checkbox" id="consent-share"> I consent to share only a hashed signal and amount band with peer sites</label>
+<p><button id="ingest-btn" type="button">Run the synthetic new_account_inbound fragment</button></p>
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask Northbank</h2>
+  <p>The assistant can show this site's synthetic fragment, ingest it with consent, ask the Memory Court, resume the orphaned task, and hold the synthetic cash-out after you confirm.</p>
+  <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div class="assistant-panels">
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+    </div>
+    <div data-ns-slot="settings"></div>
+  </div>
+</section>
+</main>
+<script type="module">
+import { App } from "./app.js";
+document.querySelector("#ingest-btn").addEventListener("click", () => {
+  App.page.ingestEvent({fragment: App.page.fragment, consentGranted: document.querySelector("#consent-share").checked});
+});
+App.page.render();
+</script>
+</body>
+</html>

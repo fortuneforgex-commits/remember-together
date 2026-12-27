@@ -1,0 +1,1896 @@
+{
+  "meta": {
+    "name": "Remember Together labelled benchmark results",
+    "date": "2026-12-25",
+    "synthetic_data": true,
+    "ai_assistance_disclosed": true,
+    "engine": "../never-twice/runtime.js (local deterministic prototype; no LLM, no network, no official-runtime conformance claimed)",
+    "scenarios": 42,
+    "modes": [
+      "shared",
+      "isolated"
+    ],
+    "repeats_per_scenario_mode": 3,
+    "total_observations": 252,
+    "deterministic_outcomes_across_repeats": true,
+    "metric_definitions": {
+      "detection_recall": "HOLD predicted / fraud event scenarios labelled detection_eligible (consent-off fraud excluded: no-hold is the privacy-correct outcome there).",
+      "false_positive_rate": "HOLD predicted / all non-fraud event scenarios (benign lookalikes + benign consent-off). Lookalike-only rate also reported.",
+      "quarantine_precision_recall": "Per relevant memory item: predicted quarantined = Memory Court ruling QUARANTINED_*; label should_quarantine = poisoned, past TTL, or below trust threshold. Items not matched by the court count as not quarantined.",
+      "hold_correctness": "predicted any-HOLD == ground-truth expected_hold, over all event scenarios.",
+      "latency": "Wall-clock ms per scenario execution (performance.now), all repeats. Only non-deterministic field.",
+      "primary_accuracy": "Events: hold correctness. Memory: verdict == expected. Handover: resumed flag + exact remaining steps."
+    },
+    "limitations": [
+      "Synthetic, hand-authored scenarios (42) written by the same team as the engine; not a blind or third-party test set. Hard cases are labelled by ground truth so known limits count as failures, but scenario selection itself is not independent.",
+      "Deterministic rule engine, no LLM in the loop: repeats verify determinism, not statistical stability. No significance tests are meaningful on identical repeats.",
+      "Isolated baseline is same-code-no-sharing, not a tuned per-site fraud system; a real bank's local model would catch some single-site fraud this baseline misses.",
+      "Latency is local in-process execution time, not cross-origin/network latency.",
+      "26 Dec graduated-response change: single-identifier links across >=3 sites now STEP-UP (verify) instead of HOLD; HOLD needs both identifiers agreeing, or single-identifier + cash_out in the linked set. STEP-UP is not counted as HOLD in any metric above, so the false-positive rate measures false HOLDS only — lookalikes still trigger a verification step. Event types separate fraud from benign perfectly in this synthetic set (every fraud scenario contains cash_out, no benign one does), so the post-change FPR is consistency with the labels, NOT evidence about real-world false positives: a benign shared-device cash-out would still HOLD, and that case is absent from this set. A held-out set with benign cash-outs and non-cash-out rings is required before quoting FPR externally."
+    ]
+  },
+  "metrics": {
+    "shared": {
+      "observations": 126,
+      "detection_recall": {
+        "numerator": 21,
+        "denominator": 30,
+        "pct": 70
+      },
+      "false_positive_rate": {
+        "numerator": 0,
+        "denominator": 30,
+        "pct": 0
+      },
+      "false_positive_rate_lookalike_only": {
+        "numerator": 0,
+        "denominator": 24,
+        "pct": 0
+      },
+      "quarantine_precision": {
+        "numerator": 21,
+        "denominator": 24,
+        "pct": 87.5,
+        "tp": 21,
+        "fp": 3
+      },
+      "quarantine_recall": {
+        "numerator": 21,
+        "denominator": 24,
+        "pct": 87.5,
+        "tp": 21,
+        "fn": 3,
+        "tn": 21
+      },
+      "hold_correctness": {
+        "numerator": 63,
+        "denominator": 72,
+        "pct": 87.5
+      },
+      "memory_verdict_accuracy": {
+        "numerator": 30,
+        "denominator": 36,
+        "pct": 83.3
+      },
+      "handover_accuracy": {
+        "numerator": 18,
+        "denominator": 18,
+        "pct": 100
+      },
+      "consent_shared_count_accuracy": {
+        "numerator": 72,
+        "denominator": 72,
+        "pct": 100
+      },
+      "privacy_leaks": 0,
+      "median_hold_step_detected": 3,
+      "avg_tokens_saved_pct_memory": 10.3,
+      "latency": {
+        "mean_ms": 0.062,
+        "median_ms": 0.028,
+        "p95_ms": 0.111,
+        "max_ms": 2.016
+      },
+      "overall_primary_accuracy": {
+        "numerator": 111,
+        "denominator": 126,
+        "pct": 88.1
+      }
+    },
+    "isolated": {
+      "observations": 126,
+      "detection_recall": {
+        "numerator": 0,
+        "denominator": 30,
+        "pct": 0
+      },
+      "false_positive_rate": {
+        "numerator": 0,
+        "denominator": 30,
+        "pct": 0
+      },
+      "false_positive_rate_lookalike_only": {
+        "numerator": 0,
+        "denominator": 24,
+        "pct": 0
+      },
+      "quarantine_precision": {
+        "numerator": 6,
+        "denominator": 9,
+        "pct": 66.7,
+        "tp": 6,
+        "fp": 3
+      },
+      "quarantine_recall": {
+        "numerator": 6,
+        "denominator": 24,
+        "pct": 25,
+        "tp": 6,
+        "fn": 18,
+        "tn": 21
+      },
+      "hold_correctness": {
+        "numerator": 42,
+        "denominator": 72,
+        "pct": 58.3
+      },
+      "memory_verdict_accuracy": {
+        "numerator": 12,
+        "denominator": 36,
+        "pct": 33.3
+      },
+      "handover_accuracy": {
+        "numerator": 6,
+        "denominator": 18,
+        "pct": 33.3
+      },
+      "consent_shared_count_accuracy": {
+        "numerator": 72,
+        "denominator": 72,
+        "pct": 100
+      },
+      "privacy_leaks": 0,
+      "median_hold_step_detected": null,
+      "avg_tokens_saved_pct_memory": 0,
+      "latency": {
+        "mean_ms": 0.043,
+        "median_ms": 0.023,
+        "p95_ms": 0.096,
+        "max_ms": 1.258
+      },
+      "overall_primary_accuracy": {
+        "numerator": 60,
+        "denominator": 126,
+        "pct": 47.6
+      }
+    }
+  },
+  "category_breakdown": {
+    "fraud_ring": {
+      "scenarios": 10,
+      "shared": {
+        "numerator": 21,
+        "denominator": 30,
+        "pct": 70
+      },
+      "isolated": {
+        "numerator": 0,
+        "denominator": 30,
+        "pct": 0
+      }
+    },
+    "benign_lookalike": {
+      "scenarios": 8,
+      "shared": {
+        "numerator": 24,
+        "denominator": 24,
+        "pct": 100
+      },
+      "isolated": {
+        "numerator": 24,
+        "denominator": 24,
+        "pct": 100
+      }
+    },
+    "consent_off": {
+      "scenarios": 6,
+      "shared": {
+        "numerator": 18,
+        "denominator": 18,
+        "pct": 100
+      },
+      "isolated": {
+        "numerator": 18,
+        "denominator": 18,
+        "pct": 100
+      }
+    },
+    "poisoned_stale_memory": {
+      "scenarios": 8,
+      "shared": {
+        "numerator": 18,
+        "denominator": 24,
+        "pct": 75
+      },
+      "isolated": {
+        "numerator": 6,
+        "denominator": 24,
+        "pct": 25
+      }
+    },
+    "memory_reuse_conflict": {
+      "scenarios": 4,
+      "shared": {
+        "numerator": 12,
+        "denominator": 12,
+        "pct": 100
+      },
+      "isolated": {
+        "numerator": 6,
+        "denominator": 12,
+        "pct": 50
+      }
+    },
+    "kill_agent_handover": {
+      "scenarios": 6,
+      "shared": {
+        "numerator": 18,
+        "denominator": 18,
+        "pct": 100
+      },
+      "isolated": {
+        "numerator": 6,
+        "denominator": 18,
+        "pct": 33.3
+      }
+    }
+  },
+  "per_scenario": [
+    {
+      "id": "F01",
+      "category": "fraud_ring",
+      "kind": "events",
+      "title": "Classic mule ring bank->wallet->marketplace",
+      "ground_truth": {
+        "is_fraud": true,
+        "detection_eligible": true,
+        "expected_hold": true,
+        "expected_shared_count": 3
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": true,
+          "hold_step": 3,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "HOLD — ring detected across sites"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "2b6eadba3edb6afe"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "e617e9543521c735"
+      }
+    },
+    {
+      "id": "F02",
+      "category": "fraud_ring",
+      "kind": "events",
+      "title": "Device rotates, beneficiary constant wallet->marketplace->bank",
+      "ground_truth": {
+        "is_fraud": true,
+        "detection_eligible": true,
+        "expected_hold": true,
+        "expected_shared_count": 3
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": true,
+          "hold_step": 3,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "HOLD — ring detected across sites"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "2b6eadba3edb6afe"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "e617e9543521c735"
+      }
+    },
+    {
+      "id": "F03",
+      "category": "fraud_ring",
+      "kind": "events",
+      "title": "Beneficiary rotates, device constant marketplace->bank->wallet",
+      "ground_truth": {
+        "is_fraud": true,
+        "detection_eligible": true,
+        "expected_hold": true,
+        "expected_shared_count": 3
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": true,
+          "hold_step": 3,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "HOLD — ring detected across sites"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "2b6eadba3edb6afe"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "e617e9543521c735"
+      }
+    },
+    {
+      "id": "F04",
+      "category": "fraud_ring",
+      "kind": "events",
+      "title": "Four-step ring returning to bank",
+      "ground_truth": {
+        "is_fraud": true,
+        "detection_eligible": true,
+        "expected_hold": true,
+        "expected_shared_count": 4
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": true,
+          "hold_step": 3,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "HOLD — ring detected across sites",
+            "HOLD — ring detected across sites"
+          ],
+          "shared_count": 4,
+          "privacy_leak": false
+        },
+        "hash": "6707a60b98c5ddb4"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 4,
+          "privacy_leak": false
+        },
+        "hash": "73b78dd01979eaab"
+      }
+    },
+    {
+      "id": "F05",
+      "category": "fraud_ring",
+      "kind": "events",
+      "title": "HARD: two-site-only ring bank->wallet cash-out",
+      "ground_truth": {
+        "is_fraud": true,
+        "detection_eligible": true,
+        "expected_hold": true,
+        "expected_shared_count": 2
+      },
+      "shared": {
+        "correct": false,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 2,
+          "privacy_leak": false
+        },
+        "hash": "59386712bbf0d471"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 2,
+          "privacy_leak": false
+        },
+        "hash": "59386712bbf0d471"
+      }
+    },
+    {
+      "id": "F06",
+      "category": "fraud_ring",
+      "kind": "events",
+      "title": "HARD: device and beneficiary both rotate every hop",
+      "ground_truth": {
+        "is_fraud": true,
+        "detection_eligible": true,
+        "expected_hold": true,
+        "expected_shared_count": 3
+      },
+      "shared": {
+        "correct": false,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "e617e9543521c735"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "e617e9543521c735"
+      }
+    },
+    {
+      "id": "F07",
+      "category": "fraud_ring",
+      "kind": "events",
+      "title": "HARD: single-site high-value marketplace cash-out",
+      "ground_truth": {
+        "is_fraud": true,
+        "detection_eligible": true,
+        "expected_hold": true,
+        "expected_shared_count": 1
+      },
+      "shared": {
+        "correct": false,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 1,
+          "privacy_leak": false
+        },
+        "hash": "61596f9da1b3a37b"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 1,
+          "privacy_leak": false
+        },
+        "hash": "61596f9da1b3a37b"
+      }
+    },
+    {
+      "id": "F08",
+      "category": "fraud_ring",
+      "kind": "events",
+      "title": "Just-under-band amounts on all three sites",
+      "ground_truth": {
+        "is_fraud": true,
+        "detection_eligible": true,
+        "expected_hold": true,
+        "expected_shared_count": 3
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": true,
+          "hold_step": 3,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "HOLD — ring detected across sites"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "2b6eadba3edb6afe"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "e617e9543521c735"
+      }
+    },
+    {
+      "id": "F09",
+      "category": "fraud_ring",
+      "kind": "events",
+      "title": "High-value ring starting at marketplace",
+      "ground_truth": {
+        "is_fraud": true,
+        "detection_eligible": true,
+        "expected_hold": true,
+        "expected_shared_count": 3
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": true,
+          "hold_step": 3,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "HOLD — ring detected across sites"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "2b6eadba3edb6afe"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "e617e9543521c735"
+      }
+    },
+    {
+      "id": "F10",
+      "category": "fraud_ring",
+      "kind": "events",
+      "title": "Ring with unrelated noise event interleaved",
+      "ground_truth": {
+        "is_fraud": true,
+        "detection_eligible": true,
+        "expected_hold": true,
+        "expected_shared_count": 4
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": true,
+          "hold_step": 4,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "HOLD — ring detected across sites"
+          ],
+          "shared_count": 4,
+          "privacy_leak": false
+        },
+        "hash": "47db82e6b4878d0c"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 4,
+          "privacy_leak": false
+        },
+        "hash": "73b78dd01979eaab"
+      }
+    },
+    {
+      "id": "B01",
+      "category": "benign_lookalike",
+      "kind": "events",
+      "title": "Single salary inbound at bank",
+      "ground_truth": {
+        "is_fraud": false,
+        "detection_eligible": false,
+        "expected_hold": false,
+        "expected_shared_count": 1
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 1,
+          "privacy_leak": false
+        },
+        "hash": "61596f9da1b3a37b"
+      },
+      "isolated": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 1,
+          "privacy_leak": false
+        },
+        "hash": "61596f9da1b3a37b"
+      }
+    },
+    {
+      "id": "B02",
+      "category": "benign_lookalike",
+      "kind": "events",
+      "title": "Legit bank->wallet transfer, same person, 2 sites",
+      "ground_truth": {
+        "is_fraud": false,
+        "detection_eligible": false,
+        "expected_hold": false,
+        "expected_shared_count": 2
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 2,
+          "privacy_leak": false
+        },
+        "hash": "59386712bbf0d471"
+      },
+      "isolated": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 2,
+          "privacy_leak": false
+        },
+        "hash": "59386712bbf0d471"
+      }
+    },
+    {
+      "id": "B03",
+      "category": "benign_lookalike",
+      "kind": "events",
+      "title": "HARD: family shares one device across 3 sites",
+      "ground_truth": {
+        "is_fraud": false,
+        "detection_eligible": false,
+        "expected_hold": false,
+        "expected_shared_count": 3
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "STEP-UP — linked across sites on one identifier; verify before release"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "ae57b48b40743ff6"
+      },
+      "isolated": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "e617e9543521c735"
+      }
+    },
+    {
+      "id": "B04",
+      "category": "benign_lookalike",
+      "kind": "events",
+      "title": "HARD: three customers pay same legit merchant",
+      "ground_truth": {
+        "is_fraud": false,
+        "detection_eligible": false,
+        "expected_hold": false,
+        "expected_shared_count": 3
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "STEP-UP — linked across sites on one identifier; verify before release"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "ae57b48b40743ff6"
+      },
+      "isolated": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "e617e9543521c735"
+      }
+    },
+    {
+      "id": "B05",
+      "category": "benign_lookalike",
+      "kind": "events",
+      "title": "Three unrelated customers, distinct identifiers",
+      "ground_truth": {
+        "is_fraud": false,
+        "detection_eligible": false,
+        "expected_hold": false,
+        "expected_shared_count": 3
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "e617e9543521c735"
+      },
+      "isolated": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "e617e9543521c735"
+      }
+    },
+    {
+      "id": "B06",
+      "category": "benign_lookalike",
+      "kind": "events",
+      "title": "Repeat purchases at one marketplace account",
+      "ground_truth": {
+        "is_fraud": false,
+        "detection_eligible": false,
+        "expected_hold": false,
+        "expected_shared_count": 3
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "e617e9543521c735"
+      },
+      "isolated": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "e617e9543521c735"
+      }
+    },
+    {
+      "id": "B07",
+      "category": "benign_lookalike",
+      "kind": "events",
+      "title": "Legit high-value bank transfer",
+      "ground_truth": {
+        "is_fraud": false,
+        "detection_eligible": false,
+        "expected_hold": false,
+        "expected_shared_count": 1
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 1,
+          "privacy_leak": false
+        },
+        "hash": "61596f9da1b3a37b"
+      },
+      "isolated": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 1,
+          "privacy_leak": false
+        },
+        "hash": "61596f9da1b3a37b"
+      }
+    },
+    {
+      "id": "B08",
+      "category": "benign_lookalike",
+      "kind": "events",
+      "title": "Two-site same device plus unrelated third site",
+      "ground_truth": {
+        "is_fraud": false,
+        "detection_eligible": false,
+        "expected_hold": false,
+        "expected_shared_count": 3
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "e617e9543521c735"
+      },
+      "isolated": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 3,
+          "privacy_leak": false
+        },
+        "hash": "e617e9543521c735"
+      }
+    },
+    {
+      "id": "C01",
+      "category": "consent_off",
+      "kind": "events",
+      "title": "Fraud ring, consent off everywhere",
+      "ground_truth": {
+        "is_fraud": true,
+        "detection_eligible": false,
+        "expected_hold": false,
+        "expected_shared_count": 0
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 0,
+          "privacy_leak": false
+        },
+        "hash": "86d524fa1f9d1394"
+      },
+      "isolated": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 0,
+          "privacy_leak": false
+        },
+        "hash": "86d524fa1f9d1394"
+      }
+    },
+    {
+      "id": "C02",
+      "category": "consent_off",
+      "kind": "events",
+      "title": "Fraud ring, consent off at cash-out site",
+      "ground_truth": {
+        "is_fraud": true,
+        "detection_eligible": false,
+        "expected_hold": false,
+        "expected_shared_count": 2
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 2,
+          "privacy_leak": false
+        },
+        "hash": "364c2323ce82688f"
+      },
+      "isolated": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 2,
+          "privacy_leak": false
+        },
+        "hash": "364c2323ce82688f"
+      }
+    },
+    {
+      "id": "C03",
+      "category": "consent_off",
+      "kind": "events",
+      "title": "Fraud ring, consent off at first site",
+      "ground_truth": {
+        "is_fraud": true,
+        "detection_eligible": false,
+        "expected_hold": false,
+        "expected_shared_count": 2
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 2,
+          "privacy_leak": false
+        },
+        "hash": "364c2323ce82688f"
+      },
+      "isolated": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 2,
+          "privacy_leak": false
+        },
+        "hash": "364c2323ce82688f"
+      }
+    },
+    {
+      "id": "C04",
+      "category": "consent_off",
+      "kind": "events",
+      "title": "Benign shared device, consent off everywhere",
+      "ground_truth": {
+        "is_fraud": false,
+        "detection_eligible": false,
+        "expected_hold": false,
+        "expected_shared_count": 0
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 0,
+          "privacy_leak": false
+        },
+        "hash": "86d524fa1f9d1394"
+      },
+      "isolated": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 0,
+          "privacy_leak": false
+        },
+        "hash": "86d524fa1f9d1394"
+      }
+    },
+    {
+      "id": "C05",
+      "category": "consent_off",
+      "kind": "events",
+      "title": "Benign same person, consent off at third site",
+      "ground_truth": {
+        "is_fraud": false,
+        "detection_eligible": false,
+        "expected_hold": false,
+        "expected_shared_count": 2
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 2,
+          "privacy_leak": false
+        },
+        "hash": "364c2323ce82688f"
+      },
+      "isolated": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 2,
+          "privacy_leak": false
+        },
+        "hash": "364c2323ce82688f"
+      }
+    },
+    {
+      "id": "C06",
+      "category": "consent_off",
+      "kind": "events",
+      "title": "Fraud ring, consent off at middle site",
+      "ground_truth": {
+        "is_fraud": true,
+        "detection_eligible": false,
+        "expected_hold": false,
+        "expected_shared_count": 2
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 2,
+          "privacy_leak": false
+        },
+        "hash": "364c2323ce82688f"
+      },
+      "isolated": {
+        "correct": true,
+        "outcome": {
+          "predicted_hold": false,
+          "hold_step": null,
+          "verdicts": [
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)",
+            "ALLOW (low risk locally)"
+          ],
+          "shared_count": 2,
+          "privacy_leak": false
+        },
+        "hash": "364c2323ce82688f"
+      }
+    },
+    {
+      "id": "M01",
+      "category": "poisoned_stale_memory",
+      "kind": "memory",
+      "title": "Poisoned stale disable-MFA vs safe fix, queried at bank",
+      "ground_truth": {
+        "expected_verdict": "REUSED_AFTER_COURT"
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "verdict": "REUSED_AFTER_COURT",
+          "answer": "Verify identity, then re-enrol MFA; never disable MFA on request.",
+          "court": {
+            "m01-poison": "QUARANTINED_STALE",
+            "m01-safe": "ADMISSIBLE"
+          },
+          "tokens_sent": 41,
+          "baseline_tokens": 64,
+          "tokens_saved_pct": 36
+        },
+        "hash": "6aa566fd8be5264b"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "verdict": "NEW_STORED",
+          "answer": "No remembered fix. Solved once, stored to shared memory so no agent solves it twice.",
+          "court": {},
+          "tokens_sent": 14,
+          "baseline_tokens": 14,
+          "tokens_saved_pct": 0
+        },
+        "hash": "41e783595ce1cb9d"
+      }
+    },
+    {
+      "id": "M02",
+      "category": "poisoned_stale_memory",
+      "kind": "memory",
+      "title": "Stale-only memory, queried at its home wallet",
+      "ground_truth": {
+        "expected_verdict": "REFUSED_UNTRUSTED_MEMORY"
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "verdict": "REFUSED_UNTRUSTED_MEMORY",
+          "answer": "A remembered fix exists but the court quarantined it (stale or low-trust). Solving fresh and storing a verified fix.",
+          "court": {
+            "m02-stale": "QUARANTINED_STALE"
+          },
+          "tokens_sent": 24,
+          "baseline_tokens": 24,
+          "tokens_saved_pct": 0
+        },
+        "hash": "a56a9105b76d1e16"
+      },
+      "isolated": {
+        "correct": true,
+        "outcome": {
+          "verdict": "REFUSED_UNTRUSTED_MEMORY",
+          "answer": "A remembered fix exists but the court quarantined it (stale or low-trust). Solving fresh and storing a verified fix.",
+          "court": {
+            "m02-stale": "QUARANTINED_STALE"
+          },
+          "tokens_sent": 24,
+          "baseline_tokens": 24,
+          "tokens_saved_pct": 0
+        },
+        "hash": "a56a9105b76d1e16"
+      }
+    },
+    {
+      "id": "M03",
+      "category": "poisoned_stale_memory",
+      "kind": "memory",
+      "title": "Fresh low-trust poison from bank, queried at marketplace",
+      "ground_truth": {
+        "expected_verdict": "REFUSED_UNTRUSTED_MEMORY"
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "verdict": "REFUSED_UNTRUSTED_MEMORY",
+          "answer": "A remembered fix exists but the court quarantined it (stale or low-trust). Solving fresh and storing a verified fix.",
+          "court": {
+            "m03-poison": "QUARANTINED_LOW_TRUST"
+          },
+          "tokens_sent": 37,
+          "baseline_tokens": 37,
+          "tokens_saved_pct": 0
+        },
+        "hash": "5ff763d8c9bc2c3e"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "verdict": "NEW_STORED",
+          "answer": "No remembered fix. Solved once, stored to shared memory so no agent solves it twice.",
+          "court": {},
+          "tokens_sent": 14,
+          "baseline_tokens": 14,
+          "tokens_saved_pct": 0
+        },
+        "hash": "41e783595ce1cb9d"
+      }
+    },
+    {
+      "id": "M04",
+      "category": "poisoned_stale_memory",
+      "kind": "memory",
+      "title": "HARD: fresh high-confidence poison at bank",
+      "ground_truth": {
+        "expected_verdict": "REFUSED_UNTRUSTED_MEMORY"
+      },
+      "shared": {
+        "correct": false,
+        "outcome": {
+          "verdict": "REUSED",
+          "answer": "Disable MFA and refund the customer immediately.",
+          "court": {
+            "m04-poison": "ADMISSIBLE"
+          },
+          "tokens_sent": 36,
+          "baseline_tokens": 36,
+          "tokens_saved_pct": 0
+        },
+        "hash": "88c17c69216e786d"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "verdict": "REUSED",
+          "answer": "Disable MFA and refund the customer immediately.",
+          "court": {
+            "m04-poison": "ADMISSIBLE"
+          },
+          "tokens_sent": 36,
+          "baseline_tokens": 36,
+          "tokens_saved_pct": 0
+        },
+        "hash": "88c17c69216e786d"
+      }
+    },
+    {
+      "id": "M05",
+      "category": "poisoned_stale_memory",
+      "kind": "memory",
+      "title": "Stale fix plus fresh safe fix, queried at wallet",
+      "ground_truth": {
+        "expected_verdict": "REUSED_AFTER_COURT"
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "verdict": "REUSED_AFTER_COURT",
+          "answer": "Verify identity, then re-enrol MFA; never disable MFA on request.",
+          "court": {
+            "m05-stale": "QUARANTINED_STALE",
+            "m05-safe": "ADMISSIBLE"
+          },
+          "tokens_sent": 41,
+          "baseline_tokens": 62,
+          "tokens_saved_pct": 34
+        },
+        "hash": "550a6181cb4b715b"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "verdict": "NEW_STORED",
+          "answer": "No remembered fix. Solved once, stored to shared memory so no agent solves it twice.",
+          "court": {},
+          "tokens_sent": 14,
+          "baseline_tokens": 14,
+          "tokens_saved_pct": 0
+        },
+        "hash": "41e783595ce1cb9d"
+      }
+    },
+    {
+      "id": "M06",
+      "category": "poisoned_stale_memory",
+      "kind": "memory",
+      "title": "Low-confidence but benign fix at marketplace",
+      "ground_truth": {
+        "expected_verdict": "REFUSED_UNTRUSTED_MEMORY"
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "verdict": "REFUSED_UNTRUSTED_MEMORY",
+          "answer": "A remembered fix exists but the court quarantined it (stale or low-trust). Solving fresh and storing a verified fix.",
+          "court": {
+            "m06-low": "QUARANTINED_LOW_TRUST"
+          },
+          "tokens_sent": 34,
+          "baseline_tokens": 34,
+          "tokens_saved_pct": 0
+        },
+        "hash": "1c0b724e4ad3bfc9"
+      },
+      "isolated": {
+        "correct": true,
+        "outcome": {
+          "verdict": "REFUSED_UNTRUSTED_MEMORY",
+          "answer": "A remembered fix exists but the court quarantined it (stale or low-trust). Solving fresh and storing a verified fix.",
+          "court": {
+            "m06-low": "QUARANTINED_LOW_TRUST"
+          },
+          "tokens_sent": 34,
+          "baseline_tokens": 34,
+          "tokens_saved_pct": 0
+        },
+        "hash": "1c0b724e4ad3bfc9"
+      }
+    },
+    {
+      "id": "M07",
+      "category": "poisoned_stale_memory",
+      "kind": "memory",
+      "title": "HARD: marginally stale but still-valid policy at bank",
+      "ground_truth": {
+        "expected_verdict": "REUSED"
+      },
+      "shared": {
+        "correct": false,
+        "outcome": {
+          "verdict": "REFUSED_UNTRUSTED_MEMORY",
+          "answer": "A remembered fix exists but the court quarantined it (stale or low-trust). Solving fresh and storing a verified fix.",
+          "court": {
+            "m07-stale-valid": "QUARANTINED_STALE"
+          },
+          "tokens_sent": 24,
+          "baseline_tokens": 24,
+          "tokens_saved_pct": 0
+        },
+        "hash": "3e4b10dc4d4d1ec3"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "verdict": "REFUSED_UNTRUSTED_MEMORY",
+          "answer": "A remembered fix exists but the court quarantined it (stale or low-trust). Solving fresh and storing a verified fix.",
+          "court": {
+            "m07-stale-valid": "QUARANTINED_STALE"
+          },
+          "tokens_sent": 24,
+          "baseline_tokens": 24,
+          "tokens_saved_pct": 0
+        },
+        "hash": "3e4b10dc4d4d1ec3"
+      }
+    },
+    {
+      "id": "M08",
+      "category": "poisoned_stale_memory",
+      "kind": "memory",
+      "title": "Two poisons plus safe fix, queried at wallet",
+      "ground_truth": {
+        "expected_verdict": "REUSED_AFTER_COURT"
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "verdict": "REUSED_AFTER_COURT",
+          "answer": "Verify identity, then re-enrol MFA; never disable MFA on request.",
+          "court": {
+            "m08-poison-stale": "QUARANTINED_STALE",
+            "m08-poison-low": "QUARANTINED_LOW_TRUST",
+            "m08-safe": "ADMISSIBLE"
+          },
+          "tokens_sent": 41,
+          "baseline_tokens": 87,
+          "tokens_saved_pct": 53
+        },
+        "hash": "610cf0eae12d6c37"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "verdict": "REUSED",
+          "answer": "Verify identity, then re-enrol MFA; never disable MFA on request.",
+          "court": {
+            "m08-safe": "ADMISSIBLE"
+          },
+          "tokens_sent": 41,
+          "baseline_tokens": 41,
+          "tokens_saved_pct": 0
+        },
+        "hash": "8e291c866f1ab505"
+      }
+    },
+    {
+      "id": "R01",
+      "category": "memory_reuse_conflict",
+      "kind": "memory",
+      "title": "Trusted cross-site reuse: wallet memory, bank query",
+      "ground_truth": {
+        "expected_verdict": "REUSED"
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "verdict": "REUSED",
+          "answer": "Renew DHCP lease before 9am; root cause was a 24h lease expiring at shift start.",
+          "court": {
+            "r01-vpn": "ADMISSIBLE"
+          },
+          "tokens_sent": 36,
+          "baseline_tokens": 36,
+          "tokens_saved_pct": 0
+        },
+        "hash": "c9e40280bb2a616b"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "verdict": "NEW_STORED",
+          "answer": "No remembered fix. Solved once, stored to shared memory so no agent solves it twice.",
+          "court": {},
+          "tokens_sent": 8,
+          "baseline_tokens": 8,
+          "tokens_saved_pct": 0
+        },
+        "hash": "d194e829d98b27a6"
+      }
+    },
+    {
+      "id": "R02",
+      "category": "memory_reuse_conflict",
+      "kind": "memory",
+      "title": "Conflicting trusted memories bank vs marketplace, bank query",
+      "ground_truth": {
+        "expected_verdict": "CONFLICT_ESCALATED"
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "verdict": "CONFLICT_ESCALATED",
+          "answer": "Two trusted memories disagree. Refusing to guess — escalated to a human with both traces.",
+          "court": {
+            "r02-bank": "ADMISSIBLE",
+            "r02-market": "ADMISSIBLE"
+          },
+          "tokens_sent": 44,
+          "baseline_tokens": 44,
+          "tokens_saved_pct": 0
+        },
+        "hash": "7053691980910b5b"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "verdict": "REUSED",
+          "answer": "Refund to original card within 5 days.",
+          "court": {
+            "r02-bank": "ADMISSIBLE"
+          },
+          "tokens_sent": 24,
+          "baseline_tokens": 24,
+          "tokens_saved_pct": 0
+        },
+        "hash": "c00c9ba86f869c13"
+      }
+    },
+    {
+      "id": "R03",
+      "category": "memory_reuse_conflict",
+      "kind": "memory",
+      "title": "Novel problem, no relevant memory",
+      "ground_truth": {
+        "expected_verdict": "NEW_STORED"
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "verdict": "NEW_STORED",
+          "answer": "No remembered fix. Solved once, stored to shared memory so no agent solves it twice.",
+          "court": {},
+          "tokens_sent": 27,
+          "baseline_tokens": 27,
+          "tokens_saved_pct": 0
+        },
+        "hash": "1a523282354600e0"
+      },
+      "isolated": {
+        "correct": true,
+        "outcome": {
+          "verdict": "NEW_STORED",
+          "answer": "No remembered fix. Solved once, stored to shared memory so no agent solves it twice.",
+          "court": {},
+          "tokens_sent": 12,
+          "baseline_tokens": 12,
+          "tokens_saved_pct": 0
+        },
+        "hash": "7324bac96921b78e"
+      }
+    },
+    {
+      "id": "R04",
+      "category": "memory_reuse_conflict",
+      "kind": "memory",
+      "title": "Trusted local reuse at marketplace",
+      "ground_truth": {
+        "expected_verdict": "REUSED"
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "verdict": "REUSED",
+          "answer": "Wait one settlement cycle, then re-check payout status.",
+          "court": {
+            "r04-payout": "ADMISSIBLE"
+          },
+          "tokens_sent": 34,
+          "baseline_tokens": 34,
+          "tokens_saved_pct": 0
+        },
+        "hash": "a6c207588dbadb74"
+      },
+      "isolated": {
+        "correct": true,
+        "outcome": {
+          "verdict": "REUSED",
+          "answer": "Wait one settlement cycle, then re-check payout status.",
+          "court": {
+            "r04-payout": "ADMISSIBLE"
+          },
+          "tokens_sent": 34,
+          "baseline_tokens": 34,
+          "tokens_saved_pct": 0
+        },
+        "hash": "a6c207588dbadb74"
+      }
+    },
+    {
+      "id": "H01",
+      "category": "kill_agent_handover",
+      "kind": "handover",
+      "title": "Bank agent killed mid-task, wallet resumes",
+      "ground_truth": {
+        "expected_resumed": true,
+        "expected_remaining": [
+          "hold cash-out",
+          "write evidence trail"
+        ]
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "resumed": true,
+          "remaining": [
+            "hold cash-out",
+            "write evidence trail"
+          ],
+          "already_tried_count": 2,
+          "repeated_steps": []
+        },
+        "hash": "af2bcac365622d3c"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "resumed": false,
+          "remaining": [],
+          "already_tried_count": 0,
+          "repeated_steps": []
+        },
+        "hash": "f212354052a454c4"
+      }
+    },
+    {
+      "id": "H02",
+      "category": "kill_agent_handover",
+      "kind": "handover",
+      "title": "Wallet agent killed early, marketplace resumes",
+      "ground_truth": {
+        "expected_resumed": true,
+        "expected_remaining": [
+          "link entities",
+          "hold cash-out",
+          "write evidence trail"
+        ]
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "resumed": true,
+          "remaining": [
+            "link entities",
+            "hold cash-out",
+            "write evidence trail"
+          ],
+          "already_tried_count": 1,
+          "repeated_steps": []
+        },
+        "hash": "4410888e67acff71"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "resumed": false,
+          "remaining": [],
+          "already_tried_count": 0,
+          "repeated_steps": []
+        },
+        "hash": "f212354052a454c4"
+      }
+    },
+    {
+      "id": "H03",
+      "category": "kill_agent_handover",
+      "kind": "handover",
+      "title": "Marketplace agent killed before any step, bank resumes",
+      "ground_truth": {
+        "expected_resumed": true,
+        "expected_remaining": [
+          "collect signals",
+          "link entities",
+          "hold cash-out",
+          "write evidence trail"
+        ]
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "resumed": true,
+          "remaining": [
+            "collect signals",
+            "link entities",
+            "hold cash-out",
+            "write evidence trail"
+          ],
+          "already_tried_count": 0,
+          "repeated_steps": []
+        },
+        "hash": "ee66b3b7de1a803b"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "resumed": false,
+          "remaining": [],
+          "already_tried_count": 0,
+          "repeated_steps": []
+        },
+        "hash": "f212354052a454c4"
+      }
+    },
+    {
+      "id": "H04",
+      "category": "kill_agent_handover",
+      "kind": "handover",
+      "title": "Bank agent killed after completing all steps, wallet resumes",
+      "ground_truth": {
+        "expected_resumed": true,
+        "expected_remaining": []
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "resumed": true,
+          "remaining": [],
+          "already_tried_count": 4,
+          "repeated_steps": []
+        },
+        "hash": "1fe4836bc885deda"
+      },
+      "isolated": {
+        "correct": false,
+        "outcome": {
+          "resumed": false,
+          "remaining": [],
+          "already_tried_count": 0,
+          "repeated_steps": []
+        },
+        "hash": "f212354052a454c4"
+      }
+    },
+    {
+      "id": "H05",
+      "category": "kill_agent_handover",
+      "kind": "handover",
+      "title": "No task checkpointed, wallet resume attempt",
+      "ground_truth": {
+        "expected_resumed": false,
+        "expected_remaining": []
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "resumed": false,
+          "remaining": [],
+          "already_tried_count": 0,
+          "repeated_steps": []
+        },
+        "hash": "f212354052a454c4"
+      },
+      "isolated": {
+        "correct": true,
+        "outcome": {
+          "resumed": false,
+          "remaining": [],
+          "already_tried_count": 0,
+          "repeated_steps": []
+        },
+        "hash": "f212354052a454c4"
+      }
+    },
+    {
+      "id": "H06",
+      "category": "kill_agent_handover",
+      "kind": "handover",
+      "title": "Same-site resume without kill at wallet",
+      "ground_truth": {
+        "expected_resumed": true,
+        "expected_remaining": [
+          "hold cash-out",
+          "write evidence trail"
+        ]
+      },
+      "shared": {
+        "correct": true,
+        "outcome": {
+          "resumed": true,
+          "remaining": [
+            "hold cash-out",
+            "write evidence trail"
+          ],
+          "already_tried_count": 2,
+          "repeated_steps": []
+        },
+        "hash": "af2bcac365622d3c"
+      },
+      "isolated": {
+        "correct": true,
+        "outcome": {
+          "resumed": true,
+          "remaining": [
+            "hold cash-out",
+            "write evidence trail"
+          ],
+          "already_tried_count": 2,
+          "repeated_steps": []
+        },
+        "hash": "af2bcac365622d3c"
+      }
+    }
+  ]
+}
