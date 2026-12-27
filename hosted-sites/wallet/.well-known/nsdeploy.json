@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "remember_wallet",
+      "front_man": "wallet_assistant",
+      "aliases": [
+        "remember_wallet",
+        "wallet_assistant"
+      ],
+      "url": "remember_wallet"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

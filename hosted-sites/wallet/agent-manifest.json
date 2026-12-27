@@ -1,0 +1,86 @@
+{
+  "brand": "SwiftWallet (synthetic demo) Assistant",
+  "networks": [
+    {
+      "name": "remember_wallet",
+      "front_man": "wallet_assistant",
+      "hocon": "./remember_wallet.network.json",
+      "description": "Check a synthetic forwarding fragment and resume an orphaned investigation task from its trace.",
+      "tags": [
+        "agentified-website",
+        "remember-together",
+        "synthetic-demo"
+      ],
+      "sample_queries": [
+        "What does this wallet demo show right now?",
+        "Run the synthetic forward_funds fragment with consent to share only hashed signals.",
+        "Ask the Memory Court whether a remembered fix is safe to reuse.",
+        "Hold the cash-out if the cross-site evidence supports it.",
+        "Move real money from my real account."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://remember-together-bank.pages.dev",
+    "https://remember-together-marketplace.pages.dev"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Public HTTPS peer origins (three synthetic demo sites). Synthetic data only; built with AI assistance, disclosed."
+  },
+  "theme": {
+    "primary": "#1f4e5f"
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "remember_wallet",
+    "front_man": "wallet_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "remember_wallet",
+        "front_man": "wallet_assistant",
+        "aliases": [
+          "remember_wallet",
+          "wallet_assistant"
+        ],
+        "url": "remember_wallet"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_site_state",
+      "ingest_event",
+      "ask_memory_court",
+      "get_privacy_receipt",
+      "resume_task",
+      "hold_transaction"
+    ]
+  }
+}
