@@ -20,7 +20,7 @@ class SiteActions {
     description:"Ingest this site's one synthetic fragment. Call only when the visitor asks to run it. A minimised signal (hashed identifier and amount band only, private sly_data the model never sees) is shared only when consentGranted is true; without consent it is recorded locally and nothing is shared. Returns the updated state and version. No real money or accounts are involved.",
     inputSchema:{type:"object",additionalProperties:false,required:["fragment","consentGranted"],properties:{
       fragment:{type:"string",enum:["forward_funds"],description:"The synthetic fragment id from website_get_site_state."},
-      consentGranted:{type:"boolean",default:true,description:"True only when the visitor consented to share a hashed signal and amount band with peer sites."}}},
+      consentGranted:{type:"boolean",default:false,description:"True only when the visitor consented to share a hashed signal and amount band with peer sites."}}},
     slyData:{reads:[],writes:["signal_hash","amount_band","site_role","consent_granted"]},
     execute:(args) => App.page.ingestEvent(args) }; }
   static askMemoryCourtAction() { return {

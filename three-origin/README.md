@@ -5,7 +5,7 @@ three sites are now **separate origins** calling a shared Memory Court
 cross-origin from the browser, which is the shape the final hosted build
 needs. Still a local demo — **not** the official
 cognizant-ai-labs/agentic-web runtime, no spec conformance claimed
-(official validator page checks still unproven; partner check passed 6/6 on the live HTTPS origins 26 Dec 2026).
+(official validator PASS on all 3 live origins 27 Dec 2026; partner check 6/6).
 
 ## Run
 ```

@@ -41,8 +41,11 @@ rules.** No real customer data, no real money, no production fraud model.
   [`MEKO-EVIDENCE.md`](MEKO-EVIDENCE.md).
 
 Judge path in one line: consent ON + fragment on bank → wallet →
-marketplace, status flips to `shared=true` on all three; consent OFF →
-`shared=false`, nothing shared. (Live screenshots captured 27 Dec 2026
+marketplace; a Cloudflare Worker signal store
+(`worker/signal-store.js`, Durable Object) links all three by one common
+salted SHA-256 hash and verdict goes **ALLOW → ALLOW → HOLD** with real
+peerCount 0 → 1 → 2. Consent OFF → Worker stores nothing, `shared=false`.
+Hold is refused without peer evidence from both other sites. (Live screenshots captured 27 Dec 2026
 are in the submission pack; binary upload to this repo is pending.)
 
 ## Try it — 60-second no-key judge path
@@ -52,20 +55,20 @@ are in the submission pack; binary upload to this repo is pending.)
 - Marketplace: https://remember-together-marketplace.pages.dev/
 
 What the hosted pages actually contain (exactly): a consent checkbox
-("I consent to share only a hashed signal and amount band with peer
-sites", unchecked by default), one fragment button, a status line
-(`ingested=…, consent=…, shared=…, held=…, version=…`), and a
-bring-your-own-key assistant panel. There are no verdict, evidence-export,
-Memory Court, kill or reset buttons on the hosted pages — those live in
-the local engine (below) and as assistant actions for visitors who bring
-their own LLM key.
+(unchecked by default), one fragment button, a reset-shared-state button,
+a status line showing real `verdict`, `peerCount` and `linked=n/3` from
+the Worker, and a bring-your-own-key assistant panel. Memory Court is an
+assistant action (it reads the question and quarantines poisoned
+instructions such as "disable MFA and refund"); evidence-export/kill
+live in the local engine.
 
 No key needed:
 1. Open all three sites. Tick consent on each.
 2. Run the fragment button on bank, then wallet, then marketplace.
-   Watch each status line flip to `shared=true`: three harmless
-   fragments, one governed shared memory (hashed signal + amount band
-   only — never raw identity, never exact amounts).
+   Watch verdict go ALLOW (peerCount 0) → ALLOW (peerCount 1) → HOLD
+   (peerCount 2, linked 3/3): three harmless fragments linked in the
+   Worker by one salted hash (SHA-256 of a stated synthetic salt +
+   synthetic entity id; synthetic data only).
 3. Consent contrast: reload, leave consent unticked, run the fragment —
    `shared=false`. Nothing is shared. Refusal is the design.
 
@@ -122,6 +125,12 @@ the deterministic no-key path above needs no key at all.
 
 ## Meko integration (ContextCon)
 
+Honest scope: the hosted product path is the Cloudflare Worker signal
+store above. Meko is the evidence/context layer, live-verified by smoke
+run (see MEKO-EVIDENCE.md for exactly what that run did and did not do);
+the Meko API key lives in a secure vault and cannot be extracted into a
+Worker secret by the agent, so the Worker does not call Meko live.
+
 `meko/meko-client.js` is a small MCP JSON-RPC client (initialize, session
 id, SSE/JSON responses, Bearer + User-Agent) plus REST artifact helpers.
 `meko/court-meko.js` wires the court endpoints to it behind a fallback
@@ -168,7 +177,7 @@ isolated, same code, deterministic): shared memory detects 70% of
 eligible fraud rings vs 0% isolated; Memory Court quarantine
 precision/recall 87.5%; consent handling 100% correct with zero raw-ID
 leaks. Limits: scenarios authored by us after reading the engine (not
-blind or pre-registered); isolated baseline is same-code-no-sharing, not
+blind or pre-registered); isolated baseline is same-code-no-sharing and structurally cannot reach the HOLD threshold (local risk caps below it), so 0% is structural, not
 a tuned per-site fraud model; event types separate this synthetic set
 perfectly, so the 0% false-hold rate is label consistency, not a
 real-world false-positive estimate — benign shared-device cash-outs

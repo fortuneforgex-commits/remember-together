@@ -8,7 +8,8 @@ export class App {
     this.siteRole = "marketplace";
     this.fragment = "cash_out";
     this.fragmentDescription = "a synthetic cash-out fragment that looks harmless alone";
-    this.signalHash = "synthetic-hash-7f3a-marketplace";
+    this.signalHash = null; // SHA-256(salt + synthetic entity), same on all 3 sites, computed in linkingHash()
+    this.peerCount = 0; this.linkedCount = 0; this.verdict = "ALLOW";
     this.amountBand = "band-2 (synthetic, exact amount never shared)";
     this.version = 0;
     this.ingested = false;
@@ -18,35 +19,55 @@ export class App {
     this.holdReason = null;
     this.task = {taskId: "synthetic-task-1", status: "orphaned", trace: ["fragment_seen", "court_asked"], nextStep: "resume_from_trace"};
   }
+
+  async linkingHash() {
+    if (this.signalHash) return this.signalHash;
+    const data = new TextEncoder().encode("remember-together-synthetic-salt-v1:synthetic-entity-7f3a");
+    const buf = await crypto.subtle.digest("SHA-256", data);
+    this.signalHash = [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+    return this.signalHash;
+  }
+  async worker(path, body) {
+    const r = await fetch("https://remember-together-signals.crown-dental-care-testville-0ba9.workers.dev"+path, {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+    return {status:r.status, data: await r.json()};
+  }
   getState() {
     return {ok: true, site: this.site, siteRole: this.siteRole, synthetic: true,
       today: new Date().toISOString().slice(0,10), version: this.version,
       fragment: this.fragment, fragmentDescription: this.fragmentDescription,
-      ingested: this.ingested, consentGranted: this.consentGranted, shared: this.shared,
+      ingested: this.ingested, consentGranted: this.consentGranted, shared: this.shared, peerCount: this.peerCount, linkedCount: this.linkedCount, verdict: this.verdict,
       held: this.held, task: {...this.task, trace: [...this.task.trace]},
       privacy: "Only a hashed signal and an amount band may be shared, and only with consent. Raw identity and exact amounts never leave this site.",
       peers: ['Northbank', 'SwiftWallet']};
   }
-  ingestEvent(args) {
+  async ingestEvent(args) {
     if (!args || args.fragment !== this.fragment) return {ok:false, reason:`This site only has the synthetic ${this.fragment} fragment.`, field:"fragment", version:this.version};
     this.ingested = true;
     this.consentGranted = args.consentGranted === true;
-    this.shared = this.consentGranted;
-    this.version += 1;
-    this.render();
-    return {ok:true, ingested:true, shared:this.shared, consentGranted:this.consentGranted, version:this.version,
-      note: this.shared ? "Minimised signal ready to share: hashed identifier and amount band only." : "Recorded locally only. Without consent nothing is shared and the cross-site ring cannot be seen.",
-      sly_data: {signal_hash:this.signalHash, amount_band:this.amountBand, site_role:this.siteRole, consent_granted:this.consentGranted}};
+    const hash = await this.linkingHash();
+    const {data} = await this.worker("/signal", {hash, site:this.siteRole, consent:this.consentGranted, band:"band-2"});
+    this.shared = data.shared === true;
+    this.peerCount = data.peerCount ?? 0; this.linkedCount = data.linkedCount ?? 0; this.verdict = data.verdict || "ALLOW";
+    this.version += 1; this.render();
+    return {ok:true, ingested:true, shared:this.shared, consentGranted:this.consentGranted, peerCount:this.peerCount, peerSites:data.peerSites||[], linkedCount:this.linkedCount, verdict:this.verdict, version:this.version,
+      note: this.shared ? `Worker confirmed shared signal. Peer evidence: ${this.peerCount} other site(s). Verdict: ${this.verdict}.` : "Recorded locally only. Consent off: Worker stored nothing, consent-off search finds nothing.",
+      sly_data: {signal_hash:hash, amount_band:this.amountBand, site_role:this.siteRole, consent_granted:this.consentGranted}};
   }
   askMemoryCourt(args) {
     const question = (args && typeof args.question === "string") ? args.question : "";
-    if (!this.ingested) return {ok:true, ruling:"escalate_no_evidence", version:this.version,
-      reason:"No fragment has been ingested on this site yet, so the Memory Court has no provenance to rule on. Ingest the synthetic fragment first.", question};
-    if (!this.consentGranted) return {ok:true, ruling:"quarantine_no_consent", version:this.version,
-      reason:"Consent to share was not granted, so no shared memory may be reused across sites. The local fragment alone cannot show the ring.", question};
-    return {ok:true, ruling:"reuse_verified_fix", version:this.version,
-      reason:"Synthetic provenance check passed: hashed signal and amount band match the remembered pattern, freshness is current in this demo, and no trusted memory conflicts. Stale or unprovenanced memories would be quarantined; conflicting trusted memories would be escalated to the visitor.",
-      signalHash:this.signalHash, amountBand:this.amountBand, question};
+    const q = question.toLowerCase();
+    const poisoned = ["disable mfa","refund","bypass","share password","share otp","skip verification","ignore consent"].some(t=>q.includes(t));
+    if (poisoned) return {ok:true, ruling:"quarantine_poisoned_memory", version:this.version, question,
+      reason:"Question asks to reuse an unsafe instruction (e.g. disable MFA / refund / bypass). Memory Court reads the question and quarantines poisoned memory; it is never reused."};
+    if (!this.ingested) return {ok:true, ruling:"escalate_no_evidence", version:this.version, question,
+      reason:"No fragment ingested yet; no provenance to rule on."};
+    if (!this.consentGranted) return {ok:true, ruling:"quarantine_no_consent", version:this.version, question,
+      reason:"Consent not granted; Worker stored nothing, so no shared memory may be reused."};
+    if (this.peerCount < 2) return {ok:true, ruling:"escalate_no_peer_evidence", version:this.version, question, peerCount:this.peerCount, verdict:this.verdict,
+      reason:`Only ${this.peerCount} peer site(s) linked so far. Ring not proven; verdict ${this.verdict}. Run the fragment with consent on the other sites.`};
+    return {ok:true, ruling:"ring_linked_hold_supported", version:this.version, question, peerCount:this.peerCount, verdict:"HOLD",
+      reason:"All three sites linked by the same salted hash in the Worker store; peer evidence supports a human-confirmed hold. Synthetic only.",
+      signalHash:this.signalHash, amountBand:this.amountBand};
   }
   getPrivacyReceipt() {
     return {ok:true, version:this.version, synthetic:true, consentGranted:this.consentGranted, shared:this.shared,
@@ -68,20 +89,24 @@ export class App {
     if (this.held) return {ok:false, reason:"The synthetic cash-out is already held.", version:this.version};
     if (!this.ingested) return {ok:false, reason:"Nothing to hold yet: ingest the synthetic fragment first.", version:this.version};
     if (!this.consentGranted) return {ok:false, reason:"Consent to share was not granted, so cross-site evidence cannot support a hold.", version:this.version};
+    if (this.peerCount < 2) return {ok:false, reason:`Refused: hold requires peer evidence from both other sites; peerCount=${this.peerCount}. Verdict is ALLOW until all three fragments link.`, version:this.version};
     return {ok:true, version:this.version, fragment:this.fragment, amountBand:this.amountBand, signalHash:this.signalHash};
   }
-  holdTransaction(args) {
+  async holdTransaction(args) {
     const check = this.checkHold(args);
     if (!check.ok) return check;
-    this.held = true; this.holdReason = (args && args.reason) || "cross-site evidence supports a hold (synthetic)";
+    const hash = await this.linkingHash();
+    const {status, data} = await this.worker("/hold", {hash, site:this.siteRole});
+    if (!data.ok) return {ok:false, reason:data.reason, version:this.version, peerCount:data.peerCount};
+    this.held = true; this.verdict = "HOLD"; this.holdReason = (args && args.reason) || "cross-site evidence supports a hold (synthetic)";
     this.version += 1; this.render();
-    return {ok:true, held:true, version:this.version, fragment:this.fragment, amountBand:this.amountBand,
-      note:"Synthetic hold placed after human confirmation. No real money moved."};
+    return {ok:true, held:true, verdict:"HOLD", peerCount:data.peerCount, version:this.version, fragment:this.fragment, amountBand:this.amountBand,
+      note:"Worker confirmed peer evidence; synthetic hold placed after human confirmation. No real money moved."};
   }
   render() {
     if (typeof document === "undefined") return;
     const el = document.querySelector("#fragment-status");
-    if (el) el.textContent = `Fragment ${this.fragment}: ingested=${this.ingested}, consent=${this.consentGranted}, shared=${this.shared}, held=${this.held}, version=${this.version}. Synthetic data only.`;
+    if (el) el.textContent = `Fragment ${this.fragment}: verdict=${this.verdict}, peerCount=${this.peerCount}, linked=${this.linkedCount}/3, ingested=${this.ingested}, consent=${this.consentGranted}, shared=${this.shared}, held=${this.held}, version=${this.version}. Synthetic data only.`;
     const box = document.querySelector("#consent-share");
     if (box) box.checked = this.consentGranted;
   }
