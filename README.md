@@ -40,12 +40,10 @@ rules.** No real customer data, no real money, no production fraud model.
 - **Meko live: caps 1, 2, 4, 5, 6 (5/8)** — see
   [`MEKO-EVIDENCE.md`](MEKO-EVIDENCE.md).
 
-![60-second judge path](docs/judge-path.gif)
-
-Live-origin screenshots (captured 27 Dec 2026):
-[bank](docs/screenshots/live-bank.png) ·
-[wallet](docs/screenshots/live-wallet.png) ·
-[marketplace](docs/screenshots/live-marketplace.png)
+Judge path in one line: consent ON + fragment on bank → wallet →
+marketplace, status flips to `shared=true` on all three; consent OFF →
+`shared=false`, nothing shared. (Live screenshots captured 27 Dec 2026
+are in the submission pack; binary upload to this repo is pending.)
 
 ## Try it — 60-second no-key judge path
 
