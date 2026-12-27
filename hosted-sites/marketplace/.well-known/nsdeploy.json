@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "remember_marketplace",
+      "front_man": "marketplace_assistant",
+      "aliases": [
+        "remember_marketplace",
+        "marketplace_assistant"
+      ],
+      "url": "remember_marketplace"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
