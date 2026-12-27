@@ -1,0 +1,16 @@
+{
+  "name": "remember-together",
+  "version": "0.2.0",
+  "description": "Bank, wallet and marketplace agents share one governed memory. Each sees a harmless fragment; together they detect the ring, prove why, and hand over tasks when an agent dies.",
+  "agents": [
+    { "id": "bank_agent", "site": "bank", "role": "Observe account fragments; share minimised signals with consent", "capabilities": ["ingest_event", "share_signal"] },
+    { "id": "wallet_agent", "site": "wallet", "role": "Observe forwarding fragments; resume orphaned tasks", "capabilities": ["ingest_event", "resume_task"] },
+    { "id": "marketplace_agent", "site": "marketplace", "role": "Observe cash-out fragments; hold on ring evidence", "capabilities": ["ingest_event", "hold_transaction"] },
+    { "id": "memory_court", "site": "shared", "role": "Rule on provenance, freshness, trust and conflict before any memory is reused", "capabilities": ["ask_memory_court", "quarantine", "escalate"] },
+    { "id": "auditor", "site": "shared", "role": "Replayable decision trace: who knew what, when, and why the network acted", "capabilities": ["trace", "replay", "token_meter"] }
+  ],
+  "memory": { "type": "shared-governed-datapack", "adapter": "local-demo (swap for Meko MCP endpoint in ContextCon build)",
+    "fields": ["conversations", "memory", "knowledge", "decision_traces", "artifacts"] },
+  "disclosure": "Built with AI assistance; demo data is synthetic.",
+  "spec_note": "DRAFT network description — final submission file must be generated from HOCON via official build_network.mjs and pass the official validator."
+}

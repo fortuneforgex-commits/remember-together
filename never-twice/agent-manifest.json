@@ -1,0 +1,13 @@
+{
+  "name": "remember-together",
+  "version": "0.2.0",
+  "description": "Independent agentic websites share governed memory: consent-gated minimised signals, a Memory Court that quarantines stale/poisoned memories, replayable decision traces, and task handover when an agent dies. Synthetic demo data; built with AI assistance, disclosed.",
+  "networks": ["remember-together.network.json"],
+  "actions": "actions.json",
+  "runtime": "runtime.js",
+  "interface": "index.html",
+  "peer_policy": "closed",
+  "allowed_peers": [],
+  "llm": { "mode": "bring-your-own-key", "note": "Visitor configures provider/key; host pays for no inference. Deterministic demo path works with no key." },
+  "spec_note": "DRAFT manifest — must be rebuilt/validated with the official cognizant-ai-labs/agentic-web build_network.mjs + validation script before submission; do not claim conformance until validator passes."
+}

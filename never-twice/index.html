@@ -1,0 +1,233 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Remember Together — no single site saw enough to act</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:920px;margin:32px auto;padding:0 16px 48px;line-height:1.5;color:#14213d}
+h1{margin-bottom:4px}.sub{color:#333;margin-top:0;font-size:18px}
+.who{background:#eef3ff;border-left:4px solid #3457d5;padding:10px 14px;border-radius:0 8px 8px 0}
+.sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}
+.site{border:1px solid #ccd;border-radius:12px;padding:14px;background:#fbfcff;min-height:96px}
+.site.dead{opacity:.45;background:#eee}
+.site.linked{border-color:#b00020;box-shadow:0 0 0 2px #f3c2c2}
+.verdict{font-weight:700;font-size:18px}.hold{color:#b00020}.allow{color:#137333}
+button{padding:10px 14px;margin:4px 4px 4px 0;border-radius:8px;border:1px solid #99a;cursor:pointer;background:#eef3ff;font-size:15px}
+button:disabled{opacity:.5;cursor:wait}
+button.danger{background:#fde8e8}
+button.judge{background:#14213d;color:#fff;font-size:17px;padding:14px 20px;border-color:#14213d}
+#caption{background:#14213d;color:#fff;border-radius:10px;padding:12px 16px;min-height:28px;font-size:16px}
+#caption .step{color:#9db8ff;font-weight:700;margin-right:8px}
+pre{background:#111;color:#eee;padding:14px;overflow:auto;border-radius:8px;font-size:13px}
+.tag{display:inline-block;background:#e8f0fe;border-radius:12px;padding:2px 10px;margin-right:6px;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid #ccd;padding:6px 8px;text-align:left}
+th{background:#eef3ff}
+.receipt{border:1px solid #137333;border-radius:12px;padding:14px;background:#f4fbf5}
+.never{color:#b00020;font-weight:600}
+.replay{border:1px solid #ccd;border-radius:12px;padding:14px;background:#fbfcff}
+.replay .why{font-size:16px}
+label.consent{display:block;margin:10px 0;font-size:15px}
+</style></head><body>
+<h1>Remember Together</h1>
+<p class="sub"><strong>No single website saw enough to act. Their agents remembered together — and can prove why they acted.</strong></p>
+<p class="who"><strong>Who it is for:</strong> fraud and risk teams at banks, wallets and marketplaces.
+A money-mule ring splits its trail across sites so every local check says “low risk”.
+Remember Together lets independent sites’ agents share only consented, hashed signals into
+one governed memory — the ring becomes visible, the cash-out is held, and every decision
+replays with its reasons. No raw identities or exact amounts ever leave a site.</p>
+<p><span class="tag">bank site</span><span class="tag">wallet site</span><span class="tag">marketplace site</span><span class="tag">shared governed memory</span><span class="tag">memory court</span></p>
+
+<p><button id="judge" class="judge">▶ 60-second judge path — one button, no key needed</button></p>
+<p id="caption" aria-live="polite">Press the judge path, or run a single scenario below.</p>
+
+<div class="sites">
+  <div class="site" id="site-bank"><h3>🏦 Bank</h3><p id="bank-out">Waiting…</p></div>
+  <div class="site" id="site-wallet"><h3>👛 Wallet</h3><p id="wallet-out">Waiting…</p></div>
+  <div class="site" id="site-marketplace"><h3>🛒 Marketplace</h3><p id="marketplace-out">Waiting…</p></div>
+</div>
+
+<label class="consent"><input type="checkbox" id="consent" checked>
+Visitor consent: share hashed signals with peer sites (untick, then run the fragments — nothing is shared and no ring is detected)</label>
+
+<button id="ring">▶ Run: three harmless fragments</button>
+<button id="court">⚖ Memory Court: poisoned fix?</button>
+<button id="kill" class="danger">☠ Kill the bank agent mid-task</button>
+<button id="reset">↺ Reset</button>
+
+<h3>Verdict</h3><p class="verdict" id="verdict" aria-live="polite">Press a scenario.</p>
+
+<h3>Privacy receipt — exactly what peers received</h3>
+<div class="receipt" id="receipt"><p>Nothing shared yet.</p></div>
+
+<h3>Decision trace replay — who knew what, when, and why</h3>
+<div class="replay">
+  <p><button id="prev">◀ Previous</button><button id="next">Next ▶</button>
+  <strong id="replay-pos">No trace yet</strong></p>
+  <p class="why" id="replay-why">Run a scenario, then step through the agents’ reasoning one decision at a time.</p>
+  <pre id="replay-detail">—</pre>
+</div>
+<details><summary>Raw trace JSON (full evidence)</summary><pre id="trace">—</pre></details>
+
+<p><small>Synthetic demo data only. Peers receive hashed identifiers + amount bands, only with consent.
+This page is the local prototype of the engine; the final entry runs as three separate
+origins on the official agentic-web runtime (validation pending — conformance is not claimed here).
+Agent network: <a href="remember-together.network.json">remember-together.network.json</a> ·
+Manifest: <a href="agent-manifest.json">agent-manifest.json</a> ·
+Actions: <a href="actions.json">actions.json</a> · Runtime: <a href="runtime.js">runtime.js</a>.
+Built with AI assistance, disclosed.</small></p>
+<script src="runtime.js"></script>
+<script>
+"use strict";
+let net, replayIdx = -1, running = false;
+const $ = id => document.getElementById(id);
+const SITES = ["bank", "wallet", "marketplace"];
+const FRAGMENTS = [
+  ["bank",        { type: "new_account_inbound", device: "device-42", beneficiary: "ben-7", amount: 900 }],
+  ["wallet",      { type: "forward_funds",       device: "device-42", beneficiary: "ben-7", amount: 850 }],
+  ["marketplace", { type: "cash_out",            device: "device-42", beneficiary: "ben-7", amount: 800 }]
+];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function caption(step, total, text) {
+  $("caption").innerHTML = "";
+  const s = document.createElement("span"); s.className = "step";
+  s.textContent = "Step " + step + "/" + total;
+  $("caption").appendChild(s);
+  $("caption").appendChild(document.createTextNode(text));
+}
+function renderReceipt() {
+  const box = $("receipt"); box.innerHTML = "";
+  if (!net.sharedSignals.length) {
+    box.innerHTML = "<p>Nothing shared. " +
+      ($("consent").checked ? "Run the fragments to share minimised signals."
+                            : "Consent is off — peers received nothing, so no ring can be linked.") + "</p>";
+    return;
+  }
+  const table = document.createElement("table");
+  const head = table.insertRow();
+  ["From", "Event", "Device (hashed)", "Beneficiary (hashed)", "Amount band"].forEach(h => {
+    const th = document.createElement("th"); th.textContent = h; head.appendChild(th);
+  });
+  net.sharedSignals.forEach(sig => {
+    const row = table.insertRow();
+    [sig.from, sig.type, sig.device, sig.beneficiary, sig.amount_band].forEach(v => {
+      const td = row.insertCell(); td.textContent = v == null ? "—" : v;
+    });
+  });
+  box.appendChild(table);
+  const never = document.createElement("p"); never.className = "never";
+  never.textContent = "Never shared: raw device ID, raw beneficiary, exact amount, account details. Sharing happened only with visitor consent.";
+  box.appendChild(never);
+}
+function renderReplay() {
+  const n = net.traces.length;
+  if (!n) { $("replay-pos").textContent = "No trace yet"; return; }
+  replayIdx = Math.max(0, Math.min(replayIdx, n - 1));
+  const t = net.traces[replayIdx];
+  $("replay-pos").textContent = "Decision " + (replayIdx + 1) + " of " + n + " — " + t.kind;
+  $("replay-why").textContent = t.why || t.title || t.step || "";
+  $("replay-detail").textContent = JSON.stringify(t, null, 2);
+  $("prev").disabled = replayIdx === 0;
+  $("next").disabled = replayIdx === n - 1;
+}
+function show(verdict, cls) {
+  const v = $("verdict"); v.textContent = verdict; v.className = "verdict " + (cls || "");
+  $("trace").textContent = JSON.stringify(net.traces, null, 2);
+  replayIdx = net.traces.length - 1;
+  renderReceipt(); renderReplay();
+}
+function reset() {
+  net = RememberTogether.createNetwork(); replayIdx = -1;
+  SITES.forEach(s => { $(s + "-out").textContent = "Waiting…";
+    $("site-" + s).classList.remove("dead", "linked"); });
+  $("verdict").textContent = "Press a scenario."; $("verdict").className = "verdict";
+  $("trace").textContent = "—";
+  $("replay-why").textContent = "Run a scenario, then step through the agents’ reasoning one decision at a time.";
+  $("replay-detail").textContent = "—";
+  renderReceipt(); renderReplay();
+}
+function ingestFragment(site, ev) {
+  const r = net.ingestEvent(site, ev, $("consent").checked);
+  $(site + "-out").innerHTML = "";
+  $(site + "-out").appendChild(document.createTextNode(
+    ev.type + " · local risk " + r.localRisk + " · network risk " + r.networkRisk + " · "));
+  const span = document.createElement("span");
+  span.className = r.verdict.startsWith("HOLD") ? "hold" : "allow";
+  span.textContent = r.verdict;
+  $(site + "-out").appendChild(span);
+  if (r.verdict.startsWith("HOLD")) r.sitesInvolved.forEach(s => $("site-" + s).classList.add("linked"));
+  return r;
+}
+function runCourt() {
+  const r = net.ask("Customer locked out after password reset cannot log in");
+  show(r.verdict + ": " + r.answer, "allow");
+  return r;
+}
+function runKill() {
+  net.startTask("bank", "Investigate ring", ["collect signals", "link entities", "hold cash-out", "write evidence trail"]);
+  net.completeStep("collect signals", "3 site fragments collected");
+  net.completeStep("link entities", "same hashed device on 3 sites");
+  net.killSite("bank"); $("site-bank").classList.add("dead");
+  $("bank-out").textContent = "☠ Agent killed mid-task.";
+  const r = net.resumeTask("wallet");
+  $("wallet-out").textContent = "Resumed task. Remaining: " + r.remaining.join(", ");
+  show("HANDOVER: wallet resumed from shared trace. Nothing repeated. Remaining: " + r.remaining.join(", "), "allow");
+  return r;
+}
+function setButtons(disabled) {
+  ["judge", "ring", "court", "kill", "reset"].forEach(id => { $(id).disabled = disabled; });
+}
+async function judgePath() {
+  if (running) return;
+  running = true; setButtons(true);
+  try {
+    reset(); $("consent").checked = true;
+    const TOTAL = 7;
+    caption(1, TOTAL, "Consent card: the visitor allows sharing hashed signals only — never raw identity or exact amounts.");
+    await wait(1400);
+    let last;
+    const lines = [
+      "Bank sees a new account receiving funds. Locally: low risk, ALLOW.",
+      "Wallet sees funds forwarded on. Locally: low risk, ALLOW. Shared memory now links two sites.",
+      "Marketplace sees the cash-out. Third fragment, same hashed device and beneficiary — HOLD. The ring is visible only together."
+    ];
+    for (let i = 0; i < FRAGMENTS.length; i++) {
+      caption(2 + i, TOTAL, lines[i]);
+      last = ingestFragment(FRAGMENTS[i][0], FRAGMENTS[i][1]);
+      show(i === 2 ? last.verdict + " — ring linked across " + last.sitesInvolved.join(", ")
+                   : "Fragment " + (i + 1) + ": low risk locally. Shared memory is watching…",
+           i === 2 ? "hold" : "allow");
+      await wait(1600);
+    }
+    caption(5, TOTAL, "Privacy receipt below: peers received hashes and an amount band only. Untick consent and re-run — nothing is shared, no ring is detected.");
+    await wait(1800);
+    caption(6, TOTAL, "Memory Court: a remembered “disable MFA” fix is stale and low-trust, so it is quarantined; the verified safe fix is reused instead.");
+    runCourt();
+    await wait(1800);
+    caption(7, TOTAL, "Kill the bank agent mid-task: the wallet resumes from the decision trace, repeating nothing. Step through the replay below to audit every decision.");
+    runKill();
+  } finally {
+    running = false; setButtons(false);
+  }
+}
+$("judge").onclick = judgePath;
+$("ring").onclick = async () => {
+  if (running) return; running = true; setButtons(true);
+  try {
+    let last;
+    for (let i = 0; i < FRAGMENTS.length; i++) {
+      last = ingestFragment(FRAGMENTS[i][0], FRAGMENTS[i][1]);
+      show(i === 2 ? last.verdict + " — ring linked across " + last.sitesInvolved.join(", ")
+                   : "Fragment " + (i + 1) + ": " + ($("consent").checked
+                       ? "low risk locally. Shared memory is watching…"
+                       : "no consent — nothing shared with peers."),
+           last.verdict.startsWith("HOLD") ? "hold" : "allow");
+      await wait(700);
+    }
+  } finally { running = false; setButtons(false); }
+};
+$("court").onclick = runCourt;
+$("kill").onclick = runKill;
+$("reset").onclick = reset;
+$("prev").onclick = () => { replayIdx--; renderReplay(); };
+$("next").onclick = () => { replayIdx++; renderReplay(); };
+reset();
+</script></body></html>

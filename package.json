@@ -1,0 +1,14 @@
+{
+  "name": "remember-together",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Shared governed memory across independent agentic websites — synthetic demo, AI assistance disclosed.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node never-twice/test.js && node three-origin/test-three-origin.js && node meko/meko.test.mjs && node meko/court-meko.test.mjs",
+    "benchmark": "node benchmark/run-benchmark.js --check",
+    "demo": "node three-origin/server.js",
+    "smoke:meko": "node meko/live-smoke.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

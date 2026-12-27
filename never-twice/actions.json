@@ -1,0 +1,9 @@
+{
+  "actions": [
+    { "name": "ingest_event", "effect": "write", "description": "Record a synthetic event fragment on one site; share a minimised signal with peers only with consent.", "requires_confirmation": false },
+    { "name": "ask_memory_court", "effect": "read", "description": "Search shared memory; court rules on provenance/freshness/trust before any fix is reused.", "requires_confirmation": false },
+    { "name": "hold_transaction", "effect": "irreversible", "description": "Hold a transaction when cross-site evidence crosses threshold. Runtime must show consent/confirmation card first.", "requires_confirmation": true },
+    { "name": "resume_task", "effect": "write", "description": "Resume a checkpointed task from shared decision trace after the owning agent dies.", "requires_confirmation": false }
+  ],
+  "spec_note": "DRAFT — align field names with official spec examples (site-actions.js / manifest actions.agentTools) during spec-conformance build."
+}
