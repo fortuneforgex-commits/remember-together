@@ -29,33 +29,57 @@ the Attacker" (shared memory with a court, a receipt and a replay).
 **Synthetic data only. Built with AI assistance — disclosed per event
 rules.** No real customer data, no real money, no production fraud model.
 
-## Try it (no key needed)
+## Verified live (27 Dec 2026)
+
+- **Official conformance validator: PASS on all three live sites**
+  (27 Dec 2026, official `check_site.mjs`): P1/P3/P5/P6 PASS, P2/P4 INFO
+  (no Otari key / hold action errored, nothing sent — checker still
+  PASS), all file checks PASS. Verbatim: *"Result: PASS. The files and
+  the page meet the Stage 1 criteria."*
+- **Official partner check: 6/6 directed pairs** on live HTTPS origins.
+- **Meko live: caps 1, 2, 4, 5, 6 (5/8)** — see
+  [`MEKO-EVIDENCE.md`](MEKO-EVIDENCE.md).
+
+![60-second judge path](docs/judge-path.gif)
+
+Live-origin screenshots (captured 27 Dec 2026):
+[bank](docs/screenshots/live-bank.png) ·
+[wallet](docs/screenshots/live-wallet.png) ·
+[marketplace](docs/screenshots/live-marketplace.png)
+
+## Try it — 60-second no-key judge path
 
 - Bank: https://remember-together-bank.pages.dev/
 - Wallet: https://remember-together-wallet.pages.dev/
 - Marketplace: https://remember-together-marketplace.pages.dev/
 
-Testing instructions:
+What the hosted pages actually contain (exactly): a consent checkbox
+("I consent to share only a hashed signal and amount band with peer
+sites", unchecked by default), one fragment button, a status line
+(`ingested=…, consent=…, shared=…, held=…, version=…`), and a
+bring-your-own-key assistant panel. There are no verdict, evidence-export,
+Memory Court, kill or reset buttons on the hosted pages — those live in
+the local engine (below) and as assistant actions for visitors who bring
+their own LLM key.
 
-1. Open all three sites. Consent ON: run the bank fragment → ALLOW;
-   wallet fragment → ALLOW; marketplace fragment → HOLD. Click
-   **Confirm hold** (detection alone never executes it).
-2. Click **Evidence export (readable)**: check the replay order, the
-   privacy receipt (hashes + amount band only), and the HOLD + Memory
-   Court sections. Download the JSON export and search it for raw IDs or
-   exact amounts — there are none.
-3. Reset; consent OFF; run all three again: nothing is shared, no HOLD,
-   the export shows the refusals. That is the privacy contrast, by design.
-4. Ask Memory Court: the poisoned "disable MFA" fix is quarantined, the
-   verified fix is reused (`REUSED_AFTER_COURT`).
-5. Kill the bank agent and resume from the wallet: remaining steps only,
-   nothing repeated.
+No key needed:
+1. Open all three sites. Tick consent on each.
+2. Run the fragment button on bank, then wallet, then marketplace.
+   Watch each status line flip to `shared=true`: three harmless
+   fragments, one governed shared memory (hashed signal + amount band
+   only — never raw identity, never exact amounts).
+3. Consent contrast: reload, leave consent unticked, run the fragment —
+   `shared=false`. Nothing is shared. Refusal is the design.
 
-Expected results are deterministic; a second cold run produces a
-byte-identical evidence export. The official partner check
-(`check_partner`) passed 6/6 directed pairs on the live HTTPS origins on
-26 Dec 2026. Full official validator page checks (P1–P6) were still
-unproven at the time of writing — this repo does not claim them.
+With your own LLM key (optional): paste it into the assistant panel
+(it stays in your browser) and ask the site agent to hold the synthetic
+cash-out, show the privacy receipt, or ask Memory Court — the agent
+proposes, you confirm; detection alone never executes a hold.
+
+Full local judge path (verdicts, evidence export, Memory Court,
+kill/resume): `open never-twice/index.html` or the three-origin server
+below. Expected results are deterministic; a second cold run produces a
+byte-identical evidence export.
 
 ## Run locally / reproduce
 

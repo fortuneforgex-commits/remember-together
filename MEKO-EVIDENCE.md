@@ -1,0 +1,24 @@
+# Meko live evidence — Remember Together
+
+**Live-verified 27 Dec 2026 (~13:06 IST). Caps 1, 2, 4, 5, 6 = 5/8.
+Caps 3, 7, 8 are not claimed.**
+
+| Item | Value |
+|---|---|
+| Smoke run | `smoke-bfeaa73f` — PASS, 11 steps |
+| Datapack | `remember-together` (`0efea381-80d2-41b3-8a94-db61acfa9849`) |
+| Quota used | turns 1 / searches 3 / memoryAdds 1 / other 5 |
+
+| # | Capability | Live proof in smoke |
+|---|---|---|
+| 1 | Conversations | Conversation + turn created per fragment intake |
+| 2 | Memory private→shared | Minimised signal added private, promoted to shared at ring link |
+| 4 | Knowledge | Promoted signal found via knowledge search; consent-off signal absent (contrast passed) |
+| 5 | Artifacts | Evidence pack stored via `artifact_put`; returned hash matched local SHA-256 |
+| 6 | Decision tracing | Turn carried reasoning + plan; token usage tracked (`track_token_usage`) |
+
+Honesty notes: synthetic data only. With one account/key, Meko private
+memory is private to the account; the consent gate and minimisation are
+court-enforced, Meko enforces private→shared promotion. No API key is in
+this repo — reproduce with your own free Meko account/key in your secret
+store: `MEKO_API_KEY=<secret store> node meko/live-smoke.mjs`.
