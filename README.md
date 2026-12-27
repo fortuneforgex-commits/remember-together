@@ -32,12 +32,15 @@ rules.** No real customer data, no real money, no production fraud model.
 ## Verified live (27 Dec 2026)
 
 - **Official conformance validator: PASS on all three live sites**
-  (27 Dec 2026, official `check_site.mjs`): P1/P3/P5/P6 PASS, P2/P4 INFO
-  (no Otari key / hold action errored, nothing sent — checker still
-  PASS), all file checks PASS. Verbatim: *"Result: PASS. The files and
+  (27 Dec 2026, official `check_site.mjs`, re-run after the final
+  redesign): P1/P3/P5/P6 PASS, P2/P4 INFO (no Otari key set, so the
+  real-model request is skipped; nothing is sent before consent),
+  all file checks PASS. Verbatim: *"Result: PASS. The files and
   the page meet the Stage 1 criteria."*
-- **Official partner check: 6/6 directed pairs** on live HTTPS origins.
-- **Meko live: caps 1, 2, 4, 5, 6 (5/8)** — see
+- **Official partner check: 6/6 directed pairs** on live HTTPS origins
+  (re-run 27 Dec 2026 after the redesign).
+- **Meko live: caps 1, 2, 4, 5, 6 (5/8)** — smoke run plus a live
+  three-fragment ring run (`ring-b897ec71`); see
   [`MEKO-EVIDENCE.md`](MEKO-EVIDENCE.md).
 
 Judge path in one line: consent ON + fragment on bank → wallet →
@@ -54,13 +57,15 @@ are in docs/screenshots (pre-redesign; recapture pending).)
 - Wallet: https://remember-together-wallet.pages.dev/
 - Marketplace: https://remember-together-marketplace.pages.dev/
 
-What the hosted pages actually contain (exactly): a consent checkbox
-(unchecked by default), one fragment button, a reset-shared-state button,
-a status line showing real `verdict`, `peerCount` and `linked=n/3` from
-the Worker, and a bring-your-own-key assistant panel. Memory Court is an
-assistant action (it reads the question and quarantines poisoned
-instructions such as "disable MFA and refund"); evidence-export/kill
-live in the local engine.
+What the hosted pages actually contain (exactly): a ring-progress
+stepper (0/3 → 3/3 sites linked, verdict ALLOW → STEP-UP → HOLD), a
+consent checkbox (unchecked by default; consent off sends nothing to
+the Worker), one fragment button, Refresh peer evidence, Privacy
+receipt, Confirm hold (enabled only at HOLD, human-confirmed),
+Reset shared demo state, and a bring-your-own-key assistant panel.
+Memory Court is an assistant action (it reads the question and
+quarantines poisoned instructions such as "disable MFA and refund");
+evidence-export/kill live in the local engine.
 
 No key needed:
 1. Open all three sites. Tick consent on each.
@@ -155,7 +160,9 @@ is mock-tested offline (`node meko/meko.test.mjs`,
 on 27 Dec 2026 the live smoke passed against the real endpoint —
 caps **1, 2, 4, 5, 6 (5/8)**, run `smoke-bfeaa73f`, datapack
 `remember-together`, artifact hash matching local SHA-256,
-consent-off contrast confirmed. Caps 3, 7, 8 are not claimed.
+followed by a live three-fragment ring run `ring-b897ec71` (3 conversations,
+3 private memories promoted at ring link, evidence artifact hash matched).
+Caps 3, 7, 8 are not claimed.
 Live API notes baked into the client: `conversation_id` required on
 most tools, `agent_id` must match the conversation, `memory_add`
 field is `text`, datapack name field is `datapack_name`, artifacts
