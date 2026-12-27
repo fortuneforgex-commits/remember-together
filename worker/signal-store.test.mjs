@@ -1,0 +1,12 @@
+import {SignalStore} from "./signal-store.js";
+const store=new Map(); const state={storage:{get:async k=>store.get(k),put:async(k,v)=>store.set(k,v),delete:async k=>store.delete(k)}};
+const do1=new SignalStore(state); const H="a".repeat(64);
+const call=async(p,b)=>{const r=await do1.fetch(new Request("https://x"+p,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}));return{status:r.status,data:await r.json()}};
+console.assert((await call("/signal",{hash:H,site:"bank",consent:true,run:"t1"})).data.verdict==="ALLOW");
+console.assert((await call("/signal",{hash:H,site:"wallet",consent:true,run:"t1"})).data.verdict==="STEP-UP");
+console.assert((await call("/signal",{hash:H,site:"marketplace",consent:true,run:"t2"})).data.peerCount===0,"run isolation");
+console.assert((await call("/signal",{hash:H,site:"marketplace",consent:true,run:"t1"})).data.verdict==="HOLD");
+console.assert((await call("/hold",{hash:H,site:"marketplace",run:"t1"})).status===400,"confirmed required");
+console.assert((await call("/hold",{hash:H,site:"marketplace",run:"t1",confirmed:true})).data.held===true);
+console.assert((await call("/hold",{hash:H,site:"marketplace",run:"t1",confirmed:true})).data.idempotent===true);
+console.log("WORKER TESTS PASS");

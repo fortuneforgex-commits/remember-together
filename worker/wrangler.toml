@@ -1,0 +1,11 @@
+name = "remember-together-signals"
+main = "signal-store.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[durable_objects]
+bindings = [{ name = "SIGNALS", class_name = "SignalStore" }]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SignalStore"]

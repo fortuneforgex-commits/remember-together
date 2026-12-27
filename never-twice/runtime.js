@@ -15,9 +15,16 @@
     return hit / Math.max(1, Math.min(A.size, B.size));
   }
   function hashId(raw) {
+    // SHA-256 (salted, synthetic) where Node crypto is available; browser
+    // fallback is a labelled non-cryptographic demo hash. Hosted sites use
+    // WebCrypto SHA-256. Synthetic identifiers only.
+    try {
+      const c = typeof require === "function" ? require("crypto") : null;
+      if (c) return "h_" + c.createHash("sha256").update("remember-together-synthetic-salt-v1:" + String(raw)).digest("hex").slice(0, 32);
+    } catch (e) {}
     let h = 5381; const s = String(raw);
     for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
-    return "h_" + h.toString(36);
+    return "h_demo_" + h.toString(36);
   }
   const SEED_MEMORY = [
     { id: "m1", problem: "VPN drops every morning at 9am", fix: "Renew DHCP lease before 9am; root cause was a 24h lease expiring at shift start.", source_agent: "solver", source_site: "support-desk", confidence: 0.92, verified_days_ago: 2, ttl_days: 90, status: "active" },

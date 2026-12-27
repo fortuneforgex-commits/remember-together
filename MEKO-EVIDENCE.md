@@ -24,3 +24,13 @@ this repo — reproduce with your own free Meko account/key in your secret
 store: `MEKO_API_KEY=<secret store> node meko/live-smoke.mjs`.
 
 Scope correction (27 Dec, advisor cross-exam): this was a smoke script proving the 5 capabilities work live against Meko; it is not the hosted product path. Hosted linking runs on the Cloudflare Worker signal store. Meko key is in a secure vault, not extractable into a Worker secret by the agent.
+
+## Live ring run 27 Dec 2026 (~14:13 IST) — court-meko path, real fragments
+Run `ring-b897ec71`: 3 conversations (bank 181339962d56650a9309862a5abf0fdf,
+wallet bf3513a283ba2da2a4ab148239406bdc, marketplace 463c225471352944763340aac44ba1d5),
+3 private memories with real salted hash 21b8bac6…23210, promoted at ring link
+(inserted 3, not_found 0), knowledge search found ring, evidence artifact
+83ae4444…802b58 = local SHA-256 match, tokens tracked 238 (evidence size/4).
+Verdict sequence ALLOW → STEP-UP → HOLD. Quota turns 3/searches 1/memoryAdds 3/other 6.
+Caps 1,2,4,5,6 live in a real ring run; caps 3,7,8 not claimed. Hosted Worker
+still does not call Meko (key in secure vault; Worker secret needs Udaya manual set).

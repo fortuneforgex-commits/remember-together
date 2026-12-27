@@ -340,7 +340,7 @@ Files: \`scenarios.json\` (labelled set + rationale per scenario),
 \`run-benchmark.js\` (harness), \`results.json\` (metrics + per-scenario
 outcomes and hashes).
 `;
-fs.writeFileSync(path.join(HERE, "README.md"), readme);
+if (!process.argv.includes("--check")) fs.writeFileSync(path.join(HERE, "README.md"), readme);
 
 console.log(`benchmark: ${scenarios.length} scenarios x ${MODES.length} modes x ${REPEATS} repeats = ${runs.length} observations`);
 for (const mode of MODES) {
@@ -348,5 +348,5 @@ for (const mode of MODES) {
   console.log(`${mode}: detection ${f(m.detection_recall)} | FPR ${f(m.false_positive_rate)} | quarantine P ${f(m.quarantine_precision)} R ${f(m.quarantine_recall)} | hold ${f(m.hold_correctness)} | latency median ${m.latency.median_ms}ms p95 ${m.latency.p95_ms}ms`);
 }
 console.log("deterministic across repeats:", deterministic);
-console.log("wrote results.json + README.md");
+console.log(process.argv.includes("--check") ? "--check: no files written" : "wrote results.json + README.md");
 if (process.argv.includes("--check") && !deterministic) process.exit(1);

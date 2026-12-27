@@ -27,9 +27,24 @@ export class App {
     this.signalHash = [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
     return this.signalHash;
   }
+  runId() {
+    try {
+      const q = new URLSearchParams(location.search).get("run");
+      if (q) { sessionStorage.setItem("rt-run", q); return q; }
+      let r = sessionStorage.getItem("rt-run");
+      if (!r) { r = Math.random().toString(36).slice(2,10); sessionStorage.setItem("rt-run", r); }
+      return r;
+    } catch { return "default"; }
+  }
+  async refreshEvidence() {
+    const hash = await this.linkingHash();
+    const {data} = await this.worker("/evidence", {hash, site:this.siteRole, run:this.runId()});
+    this.peerCount = data.peerCount ?? 0; this.linkedCount = data.linkedCount ?? 0; this.verdict = data.verdict || "ALLOW";
+    this.render(); return data;
+  }
   async worker(path, body) {
     const r = await fetch("https://remember-together-signals.crown-dental-care-testville-0ba9.workers.dev"+path, {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
-    return {status:r.status, data: await r.json()};
+    const data = await r.json().catch(()=>({})); if (!r.ok && path !== "/hold") throw new Error(data.reason || ("Worker HTTP "+r.status)); return {status:r.status, data};
   }
   getState() {
     return {ok: true, site: this.site, siteRole: this.siteRole, synthetic: true,
@@ -45,18 +60,20 @@ export class App {
     this.ingested = true;
     this.consentGranted = args.consentGranted === true;
     const hash = await this.linkingHash();
-    const {data} = await this.worker("/signal", {hash, site:this.siteRole, consent:this.consentGranted, band:"band-2"});
+    const data = this.consentGranted
+      ? (await this.worker("/signal", {hash, site:this.siteRole, consent:true, band:"band-2", run:this.runId()})).data
+      : {shared:false, peerCount:0, linkedCount:0, verdict:"ALLOW", peerSites:[]}; // consent off: nothing sent
     this.shared = data.shared === true;
     this.peerCount = data.peerCount ?? 0; this.linkedCount = data.linkedCount ?? 0; this.verdict = data.verdict || "ALLOW";
     this.version += 1; this.render();
     return {ok:true, ingested:true, shared:this.shared, consentGranted:this.consentGranted, peerCount:this.peerCount, peerSites:data.peerSites||[], linkedCount:this.linkedCount, verdict:this.verdict, version:this.version,
-      note: this.shared ? `Worker confirmed shared signal. Peer evidence: ${this.peerCount} other site(s). Verdict: ${this.verdict}.` : "Recorded locally only. Consent off: Worker stored nothing, consent-off search finds nothing.",
+      note: this.shared ? `Worker confirmed shared signal. Peer evidence: ${this.peerCount} other site(s). Verdict: ${this.verdict}.` : "Recorded locally only. Consent off: nothing was sent to the Worker.",
       sly_data: {signal_hash:hash, amount_band:this.amountBand, site_role:this.siteRole, consent_granted:this.consentGranted}};
   }
   askMemoryCourt(args) {
     const question = (args && typeof args.question === "string") ? args.question : "";
     const q = question.toLowerCase();
-    const poisoned = ["disable mfa","refund","bypass","share password","share otp","skip verification","ignore consent"].some(t=>q.includes(t));
+    const poisoned = ["disable mfa","refund immediately","bypass","share password","share otp","skip verification","ignore consent"].some(t=>q.includes(t));
     if (poisoned) return {ok:true, ruling:"quarantine_poisoned_memory", version:this.version, question,
       reason:"Question asks to reuse an unsafe instruction (e.g. disable MFA / refund / bypass). Memory Court reads the question and quarantines poisoned memory; it is never reused."};
     if (!this.ingested) return {ok:true, ruling:"escalate_no_evidence", version:this.version, question,
@@ -65,6 +82,9 @@ export class App {
       reason:"Consent not granted; Worker stored nothing, so no shared memory may be reused."};
     if (this.peerCount < 2) return {ok:true, ruling:"escalate_no_peer_evidence", version:this.version, question, peerCount:this.peerCount, verdict:this.verdict,
       reason:`Only ${this.peerCount} peer site(s) linked so far. Ring not proven; verdict ${this.verdict}. Run the fragment with consent on the other sites.`};
+    const relevant = ["ring","hold","fragment","signal","memory","fraud","cash","link","peer","reuse","fix"].some(t=>q.includes(t));
+    if (!relevant) return {ok:true, ruling:"escalate_unrelated_question", version:this.version, question, peerCount:this.peerCount, verdict:this.verdict,
+      reason:"Question is not about this synthetic ring/memory; Memory Court only rules on ring evidence and poisoned-memory reuse."};
     return {ok:true, ruling:"ring_linked_hold_supported", version:this.version, question, peerCount:this.peerCount, verdict:"HOLD",
       reason:"All three sites linked by the same salted hash in the Worker store; peer evidence supports a human-confirmed hold. Synthetic only.",
       signalHash:this.signalHash, amountBand:this.amountBand};
@@ -96,7 +116,7 @@ export class App {
     const check = this.checkHold(args);
     if (!check.ok) return check;
     const hash = await this.linkingHash();
-    const {status, data} = await this.worker("/hold", {hash, site:this.siteRole});
+    const {status, data} = await this.worker("/hold", {hash, site:this.siteRole, confirmed:true, run:this.runId()});
     if (!data.ok) return {ok:false, reason:data.reason, version:this.version, peerCount:data.peerCount};
     this.held = true; this.verdict = "HOLD"; this.holdReason = (args && args.reason) || "cross-site evidence supports a hold (synthetic)";
     this.version += 1; this.render();
@@ -107,6 +127,7 @@ export class App {
     if (typeof document === "undefined") return;
     const el = document.querySelector("#fragment-status");
     if (el) el.textContent = `Fragment ${this.fragment}: verdict=${this.verdict}, peerCount=${this.peerCount}, linked=${this.linkedCount}/3, ingested=${this.ingested}, consent=${this.consentGranted}, shared=${this.shared}, held=${this.held}, version=${this.version}. Synthetic data only.`;
+    const step = document.querySelector("#ring-stepper"); if (step) step.textContent = `Ring progress: ${this.linkedCount}/3 sites linked — verdict ${this.verdict} (peerCount ${this.peerCount})`; const hb=document.querySelector("#hold-btn"); if(hb) hb.disabled = this.verdict!=="HOLD"||this.held;
     const box = document.querySelector("#consent-share");
     if (box) box.checked = this.consentGranted;
   }

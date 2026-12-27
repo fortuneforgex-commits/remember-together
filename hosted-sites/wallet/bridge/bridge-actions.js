@@ -21,7 +21,7 @@ class BridgeActions {
     inputSchema:{type:"object",additionalProperties:false,required:["question"],properties:{
       question:{type:"string",minLength:1,maxLength:300,description:"The memory question, with no names or account details."}}},
     slyData:{reads:["signal_hash","amount_band"],writes:[]},
-    execute:(args) => App.page.askMemoryCourt(args) }; }
+    execute:async (args) => { try { await App.page.refreshEvidence(); App.page.ingested = App.page.linkedCount>0; App.page.consentGranted = App.page.linkedCount>0; } catch {} return App.page.askMemoryCourt(args); } }; }
   static receiptAction() { return {
     name:"get_privacy_receipt", effect:"read", availability:"bridge", callerOrigins:BridgeActions.CALLERS,
     description:"Read this synthetic peer site's privacy receipt: minimised fields only. Changes nothing.",

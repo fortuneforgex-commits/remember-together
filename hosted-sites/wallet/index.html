@@ -18,10 +18,14 @@ Peer sites (Northbank, OpenMarket) each see their own fragment. Only with your c
 minimised signal shared — a hashed identifier and an amount band, never raw identity
 or an exact amount — so the Memory Court can rule and a human can confirm a hold.
 No real money, accounts or people are involved. Built with AI assistance, disclosed.</p>
+<p id="ring-stepper" style="font-weight:700;font-size:1.15rem">Ring progress: 0/3 sites linked — verdict ALLOW</p>
 <p id="fragment-status" role="status">Fragment forward_funds: not ingested yet. Synthetic data only.</p>
 <label><input type="checkbox" id="consent-share"> I consent to share only a hashed signal and amount band with peer sites</label>
 <p><button id="ingest-btn" type="button">Run the synthetic forward_funds fragment</button></p>
 <p><button id="reset-btn" type="button">Reset shared demo state</button> <span>Judge path, no key: tick consent, run fragment here, then on the other two sites. Verdict goes ALLOW, ALLOW, HOLD when all three link.</span></p>
+<p><button id="refresh-btn" type="button">Refresh peer evidence</button> <button id="receipt-btn" type="button">Privacy receipt</button> <button id="hold-btn" type="button" disabled>Confirm hold (enabled at HOLD)</button></p>
+<pre id="receipt" aria-live="polite"></pre>
+<details><summary>Optional: bring-your-own-key assistant</summary>
 <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
   <h2 id="assistant-heading">Ask SwiftWallet</h2>
   <p>The assistant can show this site's synthetic fragment, ingest it with consent, ask the Memory Court, resume the orphaned task, and hold the synthetic cash-out after you confirm.</p>
@@ -36,13 +40,17 @@ No real money, accounts or people are involved. Built with AI assistance, disclo
     <div data-ns-slot="settings"></div>
   </div>
 </section>
+</details>
 </main>
 <script type="module">
 import { App } from "./app.js";
 document.querySelector("#ingest-btn").addEventListener("click", async () => {
   await App.page.ingestEvent({fragment: App.page.fragment, consentGranted: document.querySelector("#consent-share").checked});
 });
-document.querySelector("#reset-btn").addEventListener("click", async () => { const hash = await App.page.linkingHash(); await App.page.worker("/reset", {hash}); App.page.peerCount=0; App.page.linkedCount=0; App.page.verdict="ALLOW"; App.page.shared=false; App.page.held=false; App.page.render(); });
+document.querySelector("#reset-btn").addEventListener("click", async () => { const hash = await App.page.linkingHash(); await App.page.worker("/reset", {hash, run: App.page.runId()}); App.page.peerCount=0; App.page.linkedCount=0; App.page.verdict="ALLOW"; App.page.shared=false; App.page.held=false; App.page.ingested=false; App.page.consentGranted=false; App.page.version=0; document.querySelector("#refresh-btn").addEventListener("click", async () => { await App.page.refreshEvidence(); });
+document.querySelector("#receipt-btn").addEventListener("click", () => { document.querySelector("#receipt").textContent = JSON.stringify(App.page.getPrivacyReceipt(), null, 2); });
+document.querySelector("#hold-btn").addEventListener("click", async () => { if (confirm("Hold the synthetic cash-out? No real money moves.")) { const r = await App.page.holdTransaction({expectedVersion: App.page.version}); document.querySelector("#receipt").textContent = JSON.stringify(r, null, 2); } });
+App.page.render(); });
 App.page.render();
 </script>
 </body>

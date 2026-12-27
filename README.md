@@ -43,10 +43,10 @@ rules.** No real customer data, no real money, no production fraud model.
 Judge path in one line: consent ON + fragment on bank → wallet →
 marketplace; a Cloudflare Worker signal store
 (`worker/signal-store.js`, Durable Object) links all three by one common
-salted SHA-256 hash and verdict goes **ALLOW → ALLOW → HOLD** with real
+salted SHA-256 hash and verdict goes **ALLOW → STEP-UP → HOLD** with real
 peerCount 0 → 1 → 2. Consent OFF → Worker stores nothing, `shared=false`.
 Hold is refused without peer evidence from both other sites. (Live screenshots captured 27 Dec 2026
-are in the submission pack; binary upload to this repo is pending.)
+are in docs/screenshots (pre-redesign; recapture pending).)
 
 ## Try it — 60-second no-key judge path
 
@@ -65,7 +65,7 @@ live in the local engine.
 No key needed:
 1. Open all three sites. Tick consent on each.
 2. Run the fragment button on bank, then wallet, then marketplace.
-   Watch verdict go ALLOW (peerCount 0) → ALLOW (peerCount 1) → HOLD
+   Watch verdict go ALLOW (peerCount 0) → STEP-UP (peerCount 1) → HOLD
    (peerCount 2, linked 3/3): three harmless fragments linked in the
    Worker by one salted hash (SHA-256 of a stated synthetic salt +
    synthetic entity id; synthetic data only).
