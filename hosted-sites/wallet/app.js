@@ -109,7 +109,7 @@ export class App {
     if (this.held) return {ok:false, reason:"The synthetic cash-out is already held.", version:this.version};
     if (!this.ingested) return {ok:false, reason:"Nothing to hold yet: ingest the synthetic fragment first.", version:this.version};
     if (!this.consentGranted) return {ok:false, reason:"Consent to share was not granted, so cross-site evidence cannot support a hold.", version:this.version};
-    if (this.peerCount < 2) return {ok:false, reason:`Refused: hold requires peer evidence from both other sites; peerCount=${this.peerCount}. Verdict is ALLOW until all three fragments link.`, version:this.version};
+    if (this.peerCount < 2) return {ok:false, reason:`Refused: hold requires peer evidence from both other sites; peerCount=${this.peerCount}. Verdict is ${this.verdict} until all three fragments link (STEP-UP at 2/3, HOLD at 3/3).`, version:this.version};
     return {ok:true, version:this.version, fragment:this.fragment, amountBand:this.amountBand, signalHash:this.signalHash};
   }
   async holdTransaction(args) {
